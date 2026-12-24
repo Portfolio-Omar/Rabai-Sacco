@@ -68,7 +68,7 @@ begin
   on conflict(member_id) do update set password_hash=excluded.password_hash,updated_at=now();
  end if;
  return new;
-end $;
+end $$;
 drop trigger if exists rabai_member_portal_password_sync on public.rabai_members;
 create trigger rabai_member_portal_password_sync
 after insert or update of national_id on public.rabai_members
@@ -261,7 +261,7 @@ begin
  where id=p_loan_id and status='application' and not is_demo returning member_id into v_member;
  if not found then raise exception 'Loan not found or no longer awaiting review'; end if;
  insert into public.rabai_notifications(member_id,title,body,created_by) values(v_member,'Loan approved · awaiting disbursement','Your loan has been approved and is now awaiting SACCO disbursement.',auth.uid());
-end $;
+end $$;
 
 create or replace function public.rabai_reject_loan(p_loan_id uuid,p_reason text default null)
 returns void language plpgsql security definer set search_path=''
@@ -275,7 +275,7 @@ begin
  if not found then raise exception 'Loan not found or no longer awaiting review'; end if;
  insert into public.rabai_notifications(member_id,title,body,created_by)
  values(v_member,'Loan application declined','Your loan application was declined. Please contact the SACCO administrator for details.',auth.uid());
-end $;
+end $$;
 
 create or replace function public.rabai_disburse_loan(p_loan_id uuid,p_method text default 'other',p_reference text default null)
 returns uuid language plpgsql security definer set search_path=''

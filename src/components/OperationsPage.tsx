@@ -53,7 +53,7 @@ export default function OperationsPage({page}:{page:Page}){
    if(!loanId){setError('Select an active loan before posting a repayment.');setSaving(false);return}
    const {data:remaining,error:repaymentError}=await supabase!.rpc('rabai_post_loan_repayment',{p_loan_id:loanId,p_amount:amt,p_method:method,p_reference:reference.trim()||null})
    if(repaymentError)setError(repaymentError.message)
-   else{setNotice('Repayment posted. Remaining balance: '+kes(Number(remaining)));reset();setLoanId('');await load()}
+   else{const excess=Math.max(amt-(selectedBalance?.totalDue??0),0);setNotice(excess>0?'Loan cleared. '+kes(excess)+' has been credited to the member savings account.':'Repayment posted. Remaining loan balance: '+kes(Number(remaining)));reset();setLoanId('');await load()}
    setSaving(false);return
   }
   if(type==='withdrawal'){

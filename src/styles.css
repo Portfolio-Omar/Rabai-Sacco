@@ -135,3 +135,12 @@
 .ledger-debit{color:#b45b4c!important;font-weight:700}
 @media(max-width:900px){.member-profile-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.member-profile-columns{grid-template-columns:1fr}}
 @media(max-width:600px){.member-identity{align-items:flex-start;flex-wrap:wrap;padding:13px}.member-identity-meta{width:100%;text-align:left;padding-left:69px}.member-profile-kpis{gap:8px}.member-profile-kpis article{padding:11px}.member-profile-kpis article>strong{font-size:16px}.profile-toolbar{align-items:flex-start}.profile-toolbar .module-actions{width:auto;flex-wrap:wrap}.profile-toolbar .module-actions button{flex:0 0 auto}.member-detail-panel{padding:13px}.member-detail-panel dl>div{grid-template-columns:105px 1fr}}
+
+.loan-history-filters{display:grid;grid-template-columns:minmax(190px,.65fr) minmax(220px,1.35fr);gap:12px;padding:14px 16px;border-top:1px solid #edf1ed;border-bottom:1px solid #edf1ed}
+.loan-history-filters label{display:flex;flex-direction:column;gap:6px;font-size:9px;color:#78877e;font-weight:600}
+.loan-history-filters select,.loan-history-filters input{width:100%;min-width:0;border:1px solid #e1e9e2;border-radius:7px;background:#fff;padding:10px 11px;color:#344b3b;font:inherit;font-size:10px;outline:none}
+.loan-history-filters select:focus,.loan-history-filters input:focus{border-color:#77a987;box-shadow:0 0 0 2px #eaf4ec}
+.loan-history-table{min-width:920px}
+.loan-history-table td strong{font-size:10px;color:#334c3b}
+.loan-history-table .status-pill{text-transform:capitalize;white-space:nowrap}
+@media(max-width:600px){.loan-history-filters{grid-template-columns:1fr;padding:12px}}

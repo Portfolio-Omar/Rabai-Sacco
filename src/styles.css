@@ -144,3 +144,23 @@
 .loan-history-table td strong{font-size:10px;color:#334c3b}
 .loan-history-table .status-pill{text-transform:capitalize;white-space:nowrap}
 @media(max-width:600px){.loan-history-filters{grid-template-columns:1fr;padding:12px}}
+
+/* Dashboard KPI cards are navigable shortcuts */
+.stat-card-link{width:100%;text-align:left;font:inherit;cursor:pointer;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+.stat-card-link:hover{transform:translateY(-2px);border-color:#cbded0;box-shadow:0 8px 22px #1c493010}
+.stat-card-link:focus-visible{outline:2px solid #4d9365;outline-offset:3px}
+.stat-card-link .stat-index{display:flex;align-items:center;color:#6d9878}
+
+/* Loan history is a vertical register, never a card grid */
+.loan-history-list{display:flex;flex-direction:column;gap:0;border-top:1px solid #edf1ed}
+.loan-history-row{display:flex;flex-direction:column;gap:13px;padding:16px 18px;border-bottom:1px solid #edf1ed;background:#fff}
+.loan-history-main{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.loan-history-main>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.loan-history-main>div strong{font:800 12px Manrope;color:#294536}
+.loan-history-main>div span{font-size:10px;color:#819087;overflow-wrap:anywhere}
+.loan-history-details{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.loan-history-details>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.loan-history-details small{font-size:8px;letter-spacing:.5px;text-transform:uppercase;color:#96a39b}
+.loan-history-details strong{font-size:10px;color:#3c5546;overflow-wrap:anywhere}
+@media(max-width:760px){.loan-history-row{padding:14px}.loan-history-details{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}}
+@media(max-width:420px){.loan-history-details{grid-template-columns:repeat(2,minmax(0,1fr))}.loan-history-main{align-items:flex-start}}

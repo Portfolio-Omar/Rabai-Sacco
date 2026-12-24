@@ -191,11 +191,13 @@ begin
  if not rabai_private.is_admin() then raise exception 'Administrator access required'; end if;
  if nullif(trim(p_title),'') is null or nullif(trim(p_body),'') is null then raise exception 'Title and message are required'; end if;
  if p_member_ids is null then
-  insert into public.rabai_notifications(member_id,title,body,created_by) values(null,trim(p_title),trim(p_body),auth.uid()); get diagnostics v_count=row_count;
+  insert into public.rabai_notifications(member_id,title,body,created_by)
+  select id,trim(p_title),trim(p_body),auth.uid() from public.rabai_members where status='active' and not is_demo;
  else
   insert into public.rabai_notifications(member_id,title,body,created_by)
-  select id,trim(p_title),trim(p_body),auth.uid() from public.rabai_members where id=any(p_member_ids) and not is_demo; get diagnostics v_count=row_count;
+  select id,trim(p_title),trim(p_body),auth.uid() from public.rabai_members where id=any(p_member_ids) and status='active' and not is_demo;
  end if;
+ get diagnostics v_count=row_count;
  return v_count;
 end $$;
 

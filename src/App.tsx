@@ -1,7 +1,8 @@
 import React,{useEffect,useState,useCallback} from 'react'
 import {Users,Wallet,HandCoins,CreditCard,Activity,ArrowUpRight,CalendarDays,LogOut,ShieldCheck,Menu,X,LayoutDashboard,FileBarChart,Settings,Bell,Search,BookOpen} from 'lucide-react'
 import {supabase,isSupabaseConfigured} from './lib/supabase'
-import MembersPage from './components/MembersPage'\nimport OperationsPage from './components/OperationsPage'
+import MembersPage from './components/MembersPage'
+import OperationsPage from './components/OperationsPage'
 type Page='Overview'|'Members'|'Contributions'|'Withdrawals'|'Loans'|'Transactions'|'Reports'|'Settings'
 type Summary={live_active_members:number;demo_active_members:number;live_net_savings:number;demo_net_savings:number;live_active_loans:number;demo_active_loans:number;live_loan_principal:number;demo_loan_principal:number}
 type Tx={id:string;entry_no:string;entry_type:string;direction:string;amount:number;occurred_at:string;member_name:string|null;is_demo:boolean}

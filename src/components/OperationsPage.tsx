@@ -48,7 +48,7 @@ export default function OperationsPage({page}:{page:Page}){
    if(amt>balance){setError('Insufficient member ledger balance. Available: '+kes(balance));setSaving(false);return}
   }
   const {data:user}=await supabase!.auth.getUser()
-  const {error:e}=await supabase!.from('rabai_ledger_entries').insert({entry_no:entryNo(type==='contribution'?'CON':type==='withdrawal'?'WDR':'RPT'),member_id:memberId,loan_id:type==='loan_repayment'?loanId||null:null,entry_type:type,direction,amount:amt,payment_method:method,reference_code:reference.trim()||null,description:notes.trim()||null,recorded_by:user.user?.id,is_demo:false})
+  const {error:e}=await supabase!.from('rabai_ledger_entries').insert({entry_no:entryNo(type==='contribution'?'CON':type==='withdrawal'?'WDR':'RPT'),member_id:memberId,loan_id:null,entry_type:type,direction,amount:amt,payment_method:method,reference_code:reference.trim()||null,description:notes.trim()||null,recorded_by:user.user?.id,is_demo:false})
   if(e)setError(e.message);else{setNotice('Transaction posted successfully to the live ledger.');reset();await load()}
   setSaving(false)
  }

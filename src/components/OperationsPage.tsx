@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { RefreshCw, Wallet, ArrowDownToLine, HandCoins, ReceiptText, FileBarChart, Settings2 } from 'lucide-react'
+import { RefreshCw, Wallet, ArrowDownToLine } from 'lucide-react'
 
 type Page='Contributions'|'Withdrawals'|'Loans'|'Transactions'|'Reports'|'Settings'
 type Member={id:string;member_no:string;full_name:string}
@@ -59,8 +59,6 @@ export default function OperationsPage({page}:{page:Page}){
   if(e)setError(e.message);else{setNotice('Setting saved.');await load()}setSaving(false)
  }
  const totals=entries.reduce((a,e)=>{if(e.entry_type==='contribution'&&e.direction==='credit')a.contributions+=Number(e.amount);if(e.entry_type==='withdrawal'&&e.direction==='debit')a.withdrawals+=Number(e.amount);if(e.entry_type==='loan_repayment'&&e.direction==='credit')a.repayments+=Number(e.amount);return a},{contributions:0,withdrawals:0,repayments:0})
- const titleIcon=page==='Contributions'?Wallet:page==='Withdrawals'?ArrowDownToLine:page==='Loans'?HandCoins:page==='Transactions'?ReceiptText:page==='Reports'?FileBarChart:Settings2
- const Icon=titleIcon
  return <div className="ops-module">
   <div className="module-toolbar"><div><h2>{page} management</h2><p>Live SACCO records · all amounts in Kenyan shillings</p></div><button className="outline-button" onClick={()=>void load()}><RefreshCw size={15}/> Refresh</button></div>
   {error&&<div className="error-banner"><strong>Could not complete</strong><span>{error}</span></div>}{notice&&<div className="ops-notice">{notice}</div>}

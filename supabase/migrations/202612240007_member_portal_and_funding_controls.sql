@@ -116,6 +116,16 @@ as $$
  select coalesce(sum(case when direction='credit' then amount else -amount end),0)
  from public.rabai_ledger_entries where not is_demo
 $$;
+insert into public.rabai_settings(setting_key,setting_value,description)
+values('opening_cash_balance','{"amount":0}'::jsonb,'Opening SACCO cash balance used when calculating funds available for lending')
+on conflict(setting_key) do nothing;
+create or replace function rabai_private.cash_available()
+returns numeric language sql stable security definer set search_path=''
+as $$
+ select coalesce((select (setting_value->>'amount')::numeric from public.rabai_settings where setting_key='opening_cash_balance'),0)
+ + coalesce((select sum(case when direction='credit' then amount else -amount end) from public.rabai_ledger_entries where not is_demo),0)
+$$;
+
 create or replace function public.rabai_member_portal_data(p_token text)
 returns jsonb language plpgsql security definer set search_path=''
 as $$

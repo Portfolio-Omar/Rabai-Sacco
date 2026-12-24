@@ -38,3 +38,21 @@
 
 .ops-module{display:flex;flex-direction:column;gap:14px}.ops-intro{display:flex;align-items:center;gap:12px;padding:14px 16px;background:#edf6ef;border:1px solid #dcecdf;border-radius:10px;color:#4d8b61}.ops-intro.warning{background:#fff8ed;border-color:#f0e5ce;color:#a17a3e}.ops-intro>svg{width:21px;flex-shrink:0}.ops-intro div{display:flex;flex-direction:column;gap:4px}.ops-intro strong{font-size:11px;color:#315b3f}.ops-intro span{font-size:10px;color:#839187;line-height:1.5}.ops-form{padding:18px}.ops-form .form-heading{margin-bottom:17px}.ops-form .form-heading h3{font:700 13px Manrope;color:#254232;margin:0 0 5px}.ops-form .form-heading p{font-size:9px;color:#8c9991;margin:0}.ops-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.ops-fields label{display:flex;flex-direction:column;gap:6px;color:#5c7064;font-size:9px;font-weight:700}.ops-fields input,.ops-fields select{height:39px;width:100%;border:1px solid #e4ebe5;border-radius:7px;padding:0 10px;font-size:10px;outline:none;color:#2a4334;background:#fcfdfc}.ops-fields input:focus,.ops-fields select:focus{border-color:#75aa85}.ops-fields .wide-field{grid-column:1/-1}.ops-form .form-actions{margin-top:17px}.ops-form .form-actions .primary-button{min-height:37px}.ops-notice{padding:11px 13px;border:1px solid #dcecdf;background:#edf7ef;border-radius:8px;color:#39764c;font-size:10px}.ops-table{padding:17px 0 0;overflow:hidden}.ops-table>.panel-heading{padding:0 17px 14px}.ops-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.ops-kpis article{display:flex;flex-direction:column;gap:10px;padding:15px;background:#fff;border:1px solid #e9eeea;border-radius:10px}.ops-kpis article span{font-size:10px;color:#819087}.ops-kpis article strong{font:800 19px Manrope;color:#234333}.settings-warning{font-size:10px;line-height:1.6;color:#987744;background:#fff8eb;padding:12px;border-radius:8px;margin:18px 0 0}.ops-fields .text-button{padding:4px 0;text-align:left}
 @media(max-width:600px){.ops-fields{grid-template-columns:1fr}.ops-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ops-form{padding:14px}.ops-kpis article strong{font-size:16px}}
+
+
+/* Loan lifecycle workspace */
+.loan-workflow-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:18px}
+.loan-workflow-card{background:var(--panel,#fff);border:1px solid var(--border,#e5e7eb);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.loan-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.loan-card-top>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.loan-card-top strong{font-size:13px;letter-spacing:.04em}
+.loan-card-top>div span{font-size:14px;color:var(--muted,#64748b);overflow-wrap:anywhere}
+.loan-card-amount{font-size:25px;font-weight:750;letter-spacing:-.03em}
+.loan-card-meta{display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--muted,#64748b);font-size:12px}
+.loan-card-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--border,#e5e7eb);padding-top:12px;font-size:12px;color:var(--muted,#64748b)}
+.loan-card-actions .primary-button{min-height:38px}
+.status-application{background:#fff7ed;color:#9a3412}
+.status-approved{background:#eff6ff;color:#1d4ed8}
+.status-active{background:#ecfdf5;color:#047857}
+.status-cleared{background:#f1f5f9;color:#475569}
+@media(max-width:640px){.loan-workflow-grid{grid-template-columns:1fr}.loan-workflow-card{padding:15px}.loan-card-amount{font-size:23px}}

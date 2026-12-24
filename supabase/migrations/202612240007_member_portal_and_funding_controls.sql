@@ -60,7 +60,7 @@ create policy rabai_admin_member_requests on public.rabai_member_requests for al
 create policy rabai_admin_notifications on public.rabai_notifications for all to authenticated using(rabai_private.is_admin()) with check(rabai_private.is_admin());
 
 create or replace function rabai_private.sync_member_portal_password()
-returns trigger language plpgsql security definer set search_path='public,extensions'
+returns trigger language plpgsql security definer set search_path = public, extensions
 as $$
 begin
  if nullif(trim(new.national_id),'') is not null then
@@ -76,7 +76,7 @@ after insert or update of national_id on public.rabai_members
 for each row execute function rabai_private.sync_member_portal_password();
 
 create or replace function rabai_private.member_for_token(p_token text)
-returns uuid language sql stable security definer set search_path='public,extensions'
+returns uuid language sql stable security definer set search_path = public, extensions
 as $$
  select member_id from public.rabai_member_sessions
  where token_hash=encode(digest(p_token,'sha256'),'hex') and expires_at>now()
@@ -84,7 +84,7 @@ $$;
 revoke all on function rabai_private.member_for_token(text) from public,anon,authenticated;
 
 create or replace function public.rabai_member_login(p_member_no text,p_national_id text)
-returns jsonb language plpgsql security definer set search_path='public,extensions'
+returns jsonb language plpgsql security definer set search_path = public, extensions
 as $$
 declare v_member public.rabai_members%rowtype; v_token text;
 begin
@@ -102,7 +102,7 @@ begin
 end $$;
 
 create or replace function public.rabai_member_logout(p_token text)
-returns void language sql security definer set search_path='public,extensions'
+returns void language sql security definer set search_path = public, extensions
 as $$ delete from public.rabai_member_sessions where token_hash=encode(digest(p_token,'sha256'),'hex') $$;
 
 create or replace function rabai_private.member_savings(p_member_id uuid)

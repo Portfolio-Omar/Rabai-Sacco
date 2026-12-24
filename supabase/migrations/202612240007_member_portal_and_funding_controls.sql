@@ -1,6 +1,7 @@
 -- Rabai SACCO member portal, approval queues, notifications and cash-backed 3x loan limits.
 -- Apply once in Supabase SQL Editor after migrations 001-006.
 begin;
+set local search_path = public, extensions;
 
 create table if not exists public.rabai_member_credentials(
   member_id uuid primary key references public.rabai_members(id) on delete cascade,

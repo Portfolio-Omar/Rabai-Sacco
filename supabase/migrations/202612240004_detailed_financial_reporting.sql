@@ -111,7 +111,7 @@ loan_calc as (
       (where e.entry_type='loan_interest_income' and e.direction='credit'),0),0) as interest_expected
   from public.rabai_loans l
   left join public.rabai_ledger_entries e on e.loan_id=l.id and not e.is_demo
-  where not l.is_demo and l.status in ('active','cleared','written_off')
+  where not l.is_demo
   group by l.id
 ),
 portfolio as (

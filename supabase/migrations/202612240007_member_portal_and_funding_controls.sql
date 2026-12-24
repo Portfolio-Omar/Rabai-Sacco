@@ -10,7 +10,7 @@ create table if not exists public.rabai_member_credentials(
   updated_at timestamptz not null default now()
 );
 insert into public.rabai_member_credentials(member_id,password_hash)
-select id,crypt(national_id,gen_salt('bf')) from public.rabai_members
+select id,crypt(trim(national_id),gen_salt('bf')) from public.rabai_members
 where nullif(trim(national_id),'') is not null
 on conflict(member_id) do nothing;
 
@@ -94,6 +94,7 @@ begin
  and c.password_hash=crypt(p_national_id,c.password_hash)
  and m.status='active' and not m.is_demo;
  if not found then raise exception 'Membership number or ID password is incorrect, or membership is inactive'; end if;
+ delete from public.rabai_member_sessions where expires_at<now();
  v_token=encode(gen_random_bytes(32),'hex');
  insert into public.rabai_member_sessions(token_hash,member_id,expires_at)
  values(encode(digest(v_token,'sha256'),'hex'),v_member.id,now()+interval '12 hours');
@@ -246,6 +247,7 @@ as $$
 declare v_savings numeric; v_cash numeric; v_limit numeric; v_reserved numeric;
 begin
  if new.is_demo or new.status not in ('application','approved','active') then return new; end if;
+ perform pg_advisory_xact_lock(hashtext('rabai_sacco_cash_funding'));
  v_savings=rabai_private.member_savings(new.member_id);
  v_cash=greatest(rabai_private.cash_available(),0);
  select coalesce(sum(principal),0) into v_reserved from public.rabai_loans

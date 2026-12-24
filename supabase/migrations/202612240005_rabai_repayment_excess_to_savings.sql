@@ -86,7 +86,7 @@ begin
     values
       ('SAV-'||upper(substr(replace(gen_random_uuid()::text,'-',''),1,12)),
        v_loan.member_id,null,'contribution','credit',v_savings_excess,
-       p_method,v_ref,'Excess loan repayment transferred to member savings',auth.uid(),false);
+       p_method,null,'Excess loan repayment transferred to member savings',auth.uid(),false);
   end if;
 
   return v_remaining;

@@ -158,7 +158,16 @@ begin
       t
     );
   end loop;
-end $$;
+end $;
+
+-- Keep administrator assignment changes out of the browser/API.
+revoke insert, update, delete on table public.rabai_admins from authenticated;
+grant select on table public.rabai_admins to authenticated;
+
+-- Posted financial ledger and audit history are append-only from the application.
+-- Correct mistakes by posting a reversing entry with a reason; do not edit/delete posted rows.
+revoke update, delete on table public.rabai_ledger_entries from authenticated;
+revoke update, delete on table public.rabai_audit_logs from authenticated;
 
 grant usage, select on sequence public.rabai_audit_logs_id_seq to authenticated;
 

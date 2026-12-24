@@ -62,7 +62,7 @@ begin
   if not found then raise exception 'Only an approved live loan can be disbursed'; end if;
   update public.rabai_loans
      set status='active', disbursed_on=current_date,
-         due_on=current_date + (term_weeks * 7)
+         due_on=case when term_weeks=4 then (current_date + interval '1 month')::date else current_date + (term_weeks * 7) end
    where id=p_loan_id;
   insert into public.rabai_ledger_entries
     (entry_no,member_id,loan_id,entry_type,direction,amount,payment_method,reference_code,description,recorded_by,is_demo)
@@ -128,5 +128,44 @@ grant execute on function public.rabai_approve_loan(uuid) to authenticated;
 grant execute on function public.rabai_reject_loan(uuid,text) to authenticated;
 grant execute on function public.rabai_disburse_loan(uuid,text,text) to authenticated;
 grant execute on function public.rabai_post_loan_repayment(uuid,numeric,text,text) to authenticated;
+
+
+-- Rabai SACCO policy defaults confirmed by the administrator.
+insert into public.rabai_settings(setting_key,setting_value,description)
+values
+ ('loan_interest','{"rate":20,"method":"flat"}'::jsonb,'Approved default: 20% flat interest'),
+ ('loan_term_weeks','{"value":4}'::jsonb,'Default repayment period: one month')
+on conflict (setting_key) do update
+set setting_value=excluded.setting_value, description=excluded.description, updated_at=now();
+
+-- Enforce one active loan per member at database level, including concurrent requests.
+create or replace function rabai_private.prevent_multiple_active_loans()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  perform pg_advisory_xact_lock(hashtextextended(new.member_id::text, 0));
+  if exists (
+    select 1 from public.rabai_loans
+    where member_id=new.member_id
+      and status='active'
+      and not is_demo
+  ) then
+    raise exception 'This member already has an active loan. Clear it before submitting another application.';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists rabai_one_active_loan_per_member on public.rabai_loans;
+create trigger rabai_one_active_loan_per_member
+before insert or update of member_id, status on public.rabai_loans
+for each row
+when (new.status in ('application','approved','active') and not new.is_demo)
+execute function rabai_private.prevent_multiple_active_loans();
+
+revoke all on function rabai_private.prevent_multiple_active_loans() from public, anon, authenticated;
 
 commit;

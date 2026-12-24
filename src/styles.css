@@ -83,3 +83,55 @@
 .repayment-overpayment{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:11px 12px;border:1px solid #dcecdf;border-radius:8px;background:#edf7ef}
 .repayment-overpayment span{font-size:9px;line-height:1.5;color:#5d7966}
 .repayment-overpayment strong{font:800 15px Manrope;color:#176b50;white-space:nowrap}
+
+/* Full member profile, ledger and eligibility workspace */
+.member-click-row{cursor:pointer;transition:background .15s}
+.member-click-row:hover{background:#f5faf6}
+.member-click-row:focus{outline:2px solid #79ad88;outline-offset:-2px}
+.member-view-button{width:31px;height:30px;border:1px solid #e3ebe4;border-radius:7px;background:#fff;color:#4d8060;display:grid;place-items:center}
+.member-view-button:hover{background:#eaf5ed;border-color:#cfe4d4}
+.profile-toolbar{align-items:center}
+.profile-toolbar>div:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.profile-toolbar h2{font:800 20px Manrope;color:#203b2d;margin:0}
+.member-identity{display:flex;align-items:center;gap:15px;padding:17px;margin-bottom:14px}
+.member-identity-avatar{width:54px;height:54px;flex-shrink:0;border-radius:15px;background:#e5f2e8;color:#33734d;display:grid;place-items:center;font:800 17px Manrope}
+.member-identity-copy{flex:1;min-width:0}
+.member-identity-copy>span{font-size:8px;letter-spacing:1.3px;color:#7c9b85;font-weight:800}
+.member-identity-copy h3{font:800 16px Manrope;color:#244334;margin:4px 0}
+.member-identity-copy p{font-size:10px;color:#839188;margin:0}
+.member-identity-meta{display:flex;flex-direction:column;gap:4px;text-align:right;font-size:9px;color:#89978f}
+.member-identity-meta strong{font-size:11px;color:#3c5546}
+.member-profile-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:14px}
+.member-profile-kpis article{min-width:0;background:#fff;border:1px solid #e8eee9;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.member-profile-kpis article>span{display:flex;align-items:center;gap:7px;font-size:9px;color:#71847a}
+.member-profile-kpis article>span svg{color:#60916e}
+.member-profile-kpis article>strong{font:800 19px Manrope;letter-spacing:-.4px;color:#244334;overflow-wrap:anywhere}
+.member-profile-kpis article>small{font-size:8px;line-height:1.5;color:#96a39b}
+.member-profile-kpis .eligibility-card{background:#f4faf5;border-color:#dcecdf}
+.member-profile-kpis .eligibility-card>strong{color:#176b50}
+.member-profile-tabs{display:flex;gap:5px;border-bottom:1px solid #e7eee8;margin-bottom:13px;overflow:auto}
+.member-profile-tabs button{white-space:nowrap;border:0;border-bottom:2px solid transparent;background:transparent;padding:11px 13px;color:#829188;font-size:10px;font-weight:600}
+.member-profile-tabs button.active{color:#176b50;border-bottom-color:#176b50}
+.member-profile-columns{display:grid;grid-template-columns:1.1fr .9fr;gap:13px}
+.member-detail-panel{padding:17px;min-width:0}
+.member-detail-panel .panel-heading{margin-bottom:14px}
+.member-detail-panel .panel-heading h3{font:700 13px Manrope;color:#254232;margin:0 0 4px}
+.member-detail-panel .panel-heading p{font-size:9px;color:#8c9991;margin:0}
+.member-detail-panel dl{margin:0}
+.member-detail-panel dl>div{display:grid;grid-template-columns: minmax(115px,.7fr) 1.3fr;gap:10px;padding:10px 0;border-bottom:1px solid #f0f3f0}
+.member-detail-panel dl>div:last-child{border-bottom:0}
+.member-detail-panel dt{font-size:9px;color:#89978f}
+.member-detail-panel dd{margin:0;font-size:10px;color:#334b3c;font-weight:600;overflow-wrap:anywhere}
+.eligibility-breakdown>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #f0f3f0}
+.eligibility-breakdown span{font-size:9px;color:#829188}
+.eligibility-breakdown strong{font:700 12px Manrope;color:#2c4938;text-align:right}
+.eligibility-breakdown .eligibility-result{margin-top:5px;padding:13px;background:#edf7ef;border:1px solid #dcecdf;border-radius:8px}
+.eligibility-breakdown .eligibility-result strong{font-size:16px;color:#176b50}
+.eligibility-note{font-size:9px;line-height:1.6;color:#819087;margin:12px 0 0}
+.member-ledger-table{min-width:700px}
+.member-ledger-table td strong{font-size:9px;color:#3b5545}
+.table-subline{display:block;color:#96a39b;font-size:8px;margin-top:3px}
+.ledger-credit{color:#287a4b!important;font-weight:700}
+.ledger-debit{color:#b45b4c!important;font-weight:700}
+@media(max-width:900px){.member-profile-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.member-profile-columns{grid-template-columns:1fr}}
+@media(max-width:600px){.member-identity{align-items:flex-start;flex-wrap:wrap;padding:13px}.member-identity-meta{width:100%;text-align:left;padding-left:69px}.member-profile-kpis{gap:8px}.member-profile-kpis article{padding:11px}.member-profile-kpis article>strong{font-size:16px}.profile-toolbar{align-items:flex-start}.profile-toolbar .module-actions{width:auto;flex-wrap:wrap}.profile-toolbar .module-actions button{flex:0 0 auto}.member-detail-panel{padding:13px}.member-detail-panel dl>div{grid-template-columns:105px 1fr}}

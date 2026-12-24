@@ -119,6 +119,7 @@ $$;
 insert into public.rabai_settings(setting_key,setting_value,description)
 values('opening_cash_balance','{"amount":0}'::jsonb,'Opening SACCO cash balance used when calculating funds available for lending')
 on conflict(setting_key) do nothing;
+insert into public.rabai_settings(setting_key,setting_value,description) values('loan_multiplier','{"value":3}','Fixed SACCO lending rule: three times verified member savings') on conflict(setting_key) do update set setting_value=excluded.setting_value,description=excluded.description,updated_at=now();
 create or replace function rabai_private.cash_available()
 returns numeric language sql stable security definer set search_path=''
 as $$

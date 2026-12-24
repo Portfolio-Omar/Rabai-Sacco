@@ -9,7 +9,7 @@ create table if not exists public.rabai_member_credentials(
   updated_at timestamptz not null default now()
 );
 insert into public.rabai_member_credentials(member_id,password_hash)
-select id,crypt(national_id,gen_salt('bf')) from public.rabai_members
+select id,public.crypt(national_id,public.gen_salt('bf')) from public.rabai_members
 where nullif(trim(national_id),'') is not null
 on conflict(member_id) do nothing;
 
@@ -64,7 +64,7 @@ as $
 begin
  if nullif(trim(new.national_id),'') is not null then
   insert into public.rabai_member_credentials(member_id,password_hash,updated_at)
-  values(new.id,crypt(trim(new.national_id),gen_salt('bf')),now())
+  values(new.id,public.crypt(trim(new.national_id),public.gen_salt('bf')),now())
   on conflict(member_id) do update set password_hash=excluded.password_hash,updated_at=now();
  end if;
  return new;
@@ -78,7 +78,7 @@ create or replace function rabai_private.member_for_token(p_token text)
 returns uuid language sql stable security definer set search_path=''
 as $$
  select member_id from public.rabai_member_sessions
- where token_hash=encode(digest(p_token,'sha256'),'hex') and expires_at>now()
+ where token_hash=encode(public.digest(p_token,'sha256'),'hex') and expires_at>now()
 $$;
 revoke all on function rabai_private.member_for_token(text) from public,anon,authenticated;
 
@@ -90,18 +90,18 @@ begin
  select m.* into v_member from public.rabai_members m
  join public.rabai_member_credentials c on c.member_id=m.id
  where upper(m.member_no)=upper(trim(p_member_no))
- and c.password_hash=crypt(p_national_id,c.password_hash)
+ and c.password_hash=public.crypt(p_national_id,c.password_hash)
  and m.status='active' and not m.is_demo;
  if not found then raise exception 'Membership number or ID password is incorrect, or membership is inactive'; end if;
- v_token=encode(gen_random_bytes(32),'hex');
+ v_token=encode(public.gen_random_bytes(32),'hex');
  insert into public.rabai_member_sessions(token_hash,member_id,expires_at)
- values(encode(digest(v_token,'sha256'),'hex'),v_member.id,now()+interval '12 hours');
+ values(encode(public.digest(v_token,'sha256'),'hex'),v_member.id,now()+interval '12 hours');
  return jsonb_build_object('token',v_token,'member_no',v_member.member_no,'full_name',v_member.full_name);
 end $$;
 
 create or replace function public.rabai_member_logout(p_token text)
 returns void language sql security definer set search_path=''
-as $$ delete from public.rabai_member_sessions where token_hash=encode(digest(p_token,'sha256'),'hex') $$;
+as $$ delete from public.rabai_member_sessions where token_hash=encode(public.digest(p_token,'sha256'),'hex') $$;
 
 create or replace function rabai_private.member_savings(p_member_id uuid)
 returns numeric language sql stable security definer set search_path=''
@@ -308,6 +308,9 @@ begin
  return v_entry;
 end $$;
 
+revoke all on function rabai_private.member_savings(uuid) from public,anon,authenticated;
+revoke all on function rabai_private.cash_available() from public,anon,authenticated;
+revoke all on function rabai_private.sync_member_portal_password() from public,anon,authenticated;
 revoke all on function public.rabai_member_login(text,text) from public,authenticated;
 revoke all on function public.rabai_member_logout(text) from public,authenticated;
 revoke all on function public.rabai_member_portal_data(text) from public,authenticated;

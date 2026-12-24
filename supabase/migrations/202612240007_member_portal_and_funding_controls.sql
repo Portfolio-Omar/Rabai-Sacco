@@ -61,7 +61,7 @@ create policy rabai_admin_notifications on public.rabai_notifications for all to
 
 create or replace function rabai_private.sync_member_portal_password()
 returns trigger language plpgsql security definer set search_path='public,extensions'
-as $
+as $$
 begin
  if nullif(trim(new.national_id),'') is not null then
   insert into public.rabai_member_credentials(member_id,password_hash,updated_at)
@@ -279,7 +279,7 @@ end $$;
 
 create or replace function public.rabai_reject_loan(p_loan_id uuid,p_reason text default null)
 returns void language plpgsql security definer set search_path=''
-as $
+as $$
 declare v_member uuid;
 begin
  if not rabai_private.is_admin() then raise exception 'Administrator access required'; end if;

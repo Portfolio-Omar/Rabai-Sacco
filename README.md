@@ -47,7 +47,7 @@ This project shares a Supabase project with another application by the owner's c
 
 - Secure email/password administrator sign-in using Supabase Auth.
 - Administrator allow-list check against `rabai_admins`.
-- Live dashboard summary and recent ledger entries.
+- Live dashboard summary and recent ledger entries.\n- Live member directory with administrator-only member registration.
 - Database migration and optional demo seed/cleanup scripts.
 
 Member, contribution, withdrawal, loan, repayment, reports and settings workflows will be implemented in subsequent stages.

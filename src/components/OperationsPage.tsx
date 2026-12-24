@@ -14,7 +14,8 @@ export default function OperationsPage({page}:{page:Page}){
  const [members,setMembers]=useState<Member[]>([]),[loans,setLoans]=useState<Loan[]>([]),[entries,setEntries]=useState<Entry[]>([]),[loanLedger,setLoanLedger]=useState<LoanLedger[]>([])
  const [busy,setBusy]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('')
  const [memberId,setMemberId]=useState(''),[loanId,setLoanId]=useState(''),[amount,setAmount]=useState(''),[method,setMethod]=useState('mpesa'),[reference,setReference]=useState(''),[notes,setNotes]=useState(''),[term,setTerm]=useState('4'),[purpose,setPurpose]=useState('')
- const [settings,setSettings]=useState<Record<string,any>>({}),[report,setReport]=useState<any>(null)\n const [historyFilter,setHistoryFilter]=useState('all'),[historyQuery,setHistoryQuery]=useState('')
+ const [settings,setSettings]=useState<Record<string,any>>({}),[report,setReport]=useState<any>(null)
+ const [historyFilter,setHistoryFilter]=useState('all'),[historyQuery,setHistoryQuery]=useState('')
  const load=useCallback(async()=>{
   if(!supabase)return;setBusy(true);setError('')
   const [m,l,e,s,r,ll]=await Promise.all([

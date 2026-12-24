@@ -49,8 +49,8 @@ export default function OperationsPage({page}:{page:Page}){
   e.preventDefault();if(!supabase||!memberId||Number(amount)<=0){setError('Select a member and enter a valid loan amount.');return}
   setSaving(true);setError('');setNotice('')
   const loanNo=entryNo('RBL')
-  const {error:e}=await supabase!.from('rabai_loans').insert({loan_no:loanNo,member_id:memberId,principal:Number(amount),interest_rate:0,interest_method:'flat',term_weeks:Number(term),status:'application',purpose:purpose.trim()||null,is_demo:false})
-  if(e)setError(e.message);else{setNotice('Loan application '+loanNo+' saved. It is pending review; no money has been disbursed.');reset();setPurpose('');await load()}
+  const {error:loanError}=await supabase!.from('rabai_loans').insert({loan_no:loanNo,member_id:memberId,principal:Number(amount),interest_rate:0,interest_method:'flat',term_weeks:Number(term),status:'application',purpose:purpose.trim()||null,is_demo:false})
+  if(loanError)setError(loanError.message);else{setNotice('Loan application '+loanNo+' saved. It is pending review; no money has been disbursed.');reset();setPurpose('');await load()}
   setSaving(false)
  }
  async function saveSetting(key:string,value:any){

@@ -92,7 +92,6 @@ export default function OperationsPage({page}:{page:Page}){
   const {error:e}=await supabase!.from('rabai_settings').upsert({setting_key:key,setting_value:value,updated_by:user.user?.id,description:'Updated in Rabai SACCO admin'})
   if(e)setError(e.message);else{setNotice('Setting saved.');await load()}setSaving(false)
  }
- const totals=entries.reduce((a,e)=>{if(e.entry_type==='contribution'&&e.direction==='credit')a.contributions+=Number(e.amount);if(e.entry_type==='withdrawal'&&e.direction==='debit')a.withdrawals+=Number(e.amount);if(e.entry_type==='loan_repayment'&&e.direction==='credit')a.repayments+=Number(e.amount);return a},{contributions:0,withdrawals:0,repayments:0})
  return <div className="ops-module">
   <div className="module-toolbar"><div><h2>{page} management</h2><p>Live SACCO records · all amounts in Kenyan shillings</p></div><button className="outline-button" onClick={()=>void load()}><RefreshCw size={15}/> Refresh</button></div>
   {error&&<div className="error-banner"><strong>Could not complete</strong><span>{error}</span></div>}{notice&&<div className="ops-notice">{notice}</div>}

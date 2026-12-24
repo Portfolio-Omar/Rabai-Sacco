@@ -58,6 +58,22 @@ grant select,insert,update,delete on public.rabai_member_requests,public.rabai_n
 create policy rabai_admin_member_requests on public.rabai_member_requests for all to authenticated using(rabai_private.is_admin()) with check(rabai_private.is_admin());
 create policy rabai_admin_notifications on public.rabai_notifications for all to authenticated using(rabai_private.is_admin()) with check(rabai_private.is_admin());
 
+create or replace function rabai_private.sync_member_portal_password()
+returns trigger language plpgsql security definer set search_path=''
+as $
+begin
+ if nullif(trim(new.national_id),'') is not null then
+  insert into public.rabai_member_credentials(member_id,password_hash,updated_at)
+  values(new.id,crypt(trim(new.national_id),gen_salt('bf')),now())
+  on conflict(member_id) do update set password_hash=excluded.password_hash,updated_at=now();
+ end if;
+ return new;
+end $;
+drop trigger if exists rabai_member_portal_password_sync on public.rabai_members;
+create trigger rabai_member_portal_password_sync
+after insert or update of national_id on public.rabai_members
+for each row execute function rabai_private.sync_member_portal_password();
+
 create or replace function rabai_private.member_for_token(p_token text)
 returns uuid language sql stable security definer set search_path=''
 as $$
@@ -233,16 +249,31 @@ for each row execute function rabai_private.enforce_loan_funding_limit();
 create or replace function public.rabai_approve_loan(p_loan_id uuid)
 returns void language plpgsql security definer set search_path=''
 as $$
-declare v_rate numeric; v_method text;
+declare v_rate numeric; v_method text; v_member uuid;
 begin
  if not rabai_private.is_admin() then raise exception 'Administrator access required'; end if;
  select coalesce((setting_value->>'rate')::numeric,20),coalesce(setting_value->>'method','flat') into v_rate,v_method
  from public.rabai_settings where setting_key='loan_interest';
  update public.rabai_loans set status='approved',approved_on=current_date,interest_rate=coalesce(v_rate,20),
  interest_method=case when v_method in ('flat','reducing_balance') then v_method else 'flat' end
- where id=p_loan_id and status='application' and not is_demo;
+ where id=p_loan_id and status='application' and not is_demo returning member_id into v_member;
  if not found then raise exception 'Loan not found or no longer awaiting review'; end if;
-end $$;
+ insert into public.rabai_notifications(member_id,title,body,created_by) values(v_member,'Loan approved · awaiting disbursement','Your loan has been approved and is now awaiting SACCO disbursement.',auth.uid());
+end $;
+
+create or replace function public.rabai_reject_loan(p_loan_id uuid,p_reason text default null)
+returns void language plpgsql security definer set search_path=''
+as $
+declare v_member uuid;
+begin
+ if not rabai_private.is_admin() then raise exception 'Administrator access required'; end if;
+ update public.rabai_loans set status='rejected',
+ purpose=case when nullif(trim(p_reason),'') is null then purpose else coalesce(purpose,'')||E'\nRejection reason: '||trim(p_reason) end
+ where id=p_loan_id and status='application' and not is_demo returning member_id into v_member;
+ if not found then raise exception 'Loan not found or no longer awaiting review'; end if;
+ insert into public.rabai_notifications(member_id,title,body,created_by)
+ values(v_member,'Loan application declined','Your loan application was declined. Please contact the SACCO administrator for details.',auth.uid());
+end $;
 
 create or replace function public.rabai_disburse_loan(p_loan_id uuid,p_method text default 'other',p_reference text default null)
 returns uuid language plpgsql security definer set search_path=''

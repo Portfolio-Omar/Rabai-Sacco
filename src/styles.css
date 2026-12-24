@@ -77,3 +77,9 @@
 .repayment-quote-grid .repayment-total strong{color:#176b50;font-size:20px}
 .repayment-quote>p{margin:7px 0 0;font-size:9px;line-height:1.5;color:#829188}
 @media(max-width:600px){.repayment-quote{padding:13px}.repayment-quote-grid{grid-template-columns:1fr 1fr}.repayment-quote-grid .repayment-total{grid-column:1/-1;padding-top:10px;border-top:1px solid #e5eee7}.repayment-quote-head{align-items:flex-start}.repayment-quote-head .status-pill{font-size:7px}}
+
+
+/* Separate loan workspace pages and excess repayment savings preview */
+.repayment-overpayment{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:11px 12px;border:1px solid #dcecdf;border-radius:8px;background:#edf7ef}
+.repayment-overpayment span{font-size:9px;line-height:1.5;color:#5d7966}
+.repayment-overpayment strong{font:800 15px Manrope;color:#176b50;white-space:nowrap}

@@ -7,7 +7,7 @@ type Ledger={id:string;entry_no:string;entry_type:string;direction:string;amount
 type Loan={id:string;loan_no:string;principal:number;interest_rate:number;term_weeks:number;status:string;due_on:string|null;disbursed_on:string|null;created_at:string}
 const kes=(n:number)=>new Intl.NumberFormat('en-KE',{style:'currency',currency:'KES',maximumFractionDigits:2}).format(Number(n||0))
 const date=(s:string|null)=>s?new Date(s+(s.length===10?'T00:00:00':'')).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'}):'—'
-const title=(s:string)=>s.replaceAll('_',' ').replace(/\\b\\w/g,c=>c.toUpperCase())
+const title=(s:string)=>s.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase())
 
 export default function MembersPage(){
  const [rows,setRows]=useState<Member[]>([]),[busy,setBusy]=useState(true),[error,setError]=useState(''),[query,setQuery]=useState(''),[showForm,setShowForm]=useState(false),[saving,setSaving]=useState(false)

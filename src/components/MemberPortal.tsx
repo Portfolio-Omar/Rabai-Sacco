@@ -1,6 +1,6 @@
 import React,{useCallback,useEffect,useState} from 'react'
 import {supabase} from '../lib/supabase'
-import {Bell,Wallet,HandCoins,UserRound,LogOut,RefreshCw,ShieldCheck,Clock,CheckCircle2,AlertCircle} from 'lucide-react'
+import {Bell,Wallet,HandCoins,UserRound,LogOut,RefreshCw,ShieldCheck,Clock,CheckCircle2} from 'lucide-react'
 type PortalData={member:any;savings:number;sacco_cash_available:number;loan_limit:number;loans:any[];requests:any[];transactions:any[];notifications:any[]}
 const kes=(n:number)=>new Intl.NumberFormat('en-KE',{style:'currency',currency:'KES',maximumFractionDigits:0}).format(Number(n||0))
 export default function MemberPortal({onBack}:{onBack:()=>void}){

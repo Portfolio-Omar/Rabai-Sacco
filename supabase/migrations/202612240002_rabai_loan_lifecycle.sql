@@ -144,7 +144,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   perform pg_advisory_xact_lock(hashtextextended(new.member_id::text, 0));
   if exists (
@@ -157,7 +157,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists rabai_one_active_loan_per_member on public.rabai_loans;
 create trigger rabai_one_active_loan_per_member

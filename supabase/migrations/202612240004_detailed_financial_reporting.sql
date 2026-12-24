@@ -89,7 +89,8 @@ begin
 end;
 $$;
 
-create or replace view public.rabai_financial_summary
+drop view if exists public.rabai_financial_summary;
+create view public.rabai_financial_summary
 with (security_invoker = true)
 as
 with ledger as (

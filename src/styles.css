@@ -27,3 +27,8 @@
 .transaction-description{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}.transaction-description strong{font-size:10px;color:#31483a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.transaction-description small{font-size:9px;color:#98a59c}
 .transaction-amount{font-size:11px;white-space:nowrap}.transaction-amount.credit{color:#39865b}.transaction-amount.debit{color:#b56d55}
 @media(max-width:600px){.auth-card{padding:27px 22px}.error-banner{align-items:flex-start;flex-wrap:wrap}.error-banner span{flex-basis:100%;order:3}.demo-stats{gap:8px 13px}.transaction-description strong{max-width:170px}}
+
+.snapshot-list{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin-top:20px}
+.snapshot-list>div{display:flex;flex-direction:column;gap:7px;padding:17px 4px;border-bottom:1px solid #edf1ed}
+.snapshot-list span{font-size:10px;color:#839188}.snapshot-list strong{font:800 19px Manrope;color:#234333}
+@media(max-width:600px){.snapshot-list{gap:0 12px}.snapshot-list strong{font-size:16px}}

@@ -63,7 +63,7 @@ export default function App(){
  const bounds=monthBounds(performanceMonth);
  const dailyPerformance=Array.from({length:bounds.days},(_,i)=>({day:i+1,contributions:0,repayments:0,disbursements:0})).map(day=>{
   const dateKey=performanceMonth+'-'+String(day.day).padStart(2,'0');
-  dailyRows.filter((r:any)=>String(r.occurred_at).slice(0,10)===dateKey).forEach((r:any)=>{const amount=Number(r.amount||0);if(r.entry_type==='contribution'&&r.direction==='credit')day.contributions+=amount;if(r.entry_type==='loan_disbursement'&&r.direction==='debit')day.disbursements+=amount;if(['loan_repayment','loan_principal_repayment','loan_interest_income'].includes(r.entry_type)&&r.direction==='credit')day.repayments+=amount});
+  dailyRows.filter((r:any)=>{const d=new Date(r.occurred_at);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')===dateKey}).forEach((r:any)=>{const amount=Number(r.amount||0);if(r.entry_type==='contribution'&&r.direction==='credit')day.contributions+=amount;if(r.entry_type==='loan_disbursement'&&r.direction==='debit')day.disbursements+=amount;if(['loan_repayment','loan_principal_repayment','loan_interest_income'].includes(r.entry_type)&&r.direction==='credit')day.repayments+=amount});
   return day;
  });
  const performanceTotals=dailyPerformance.reduce((a,d)=>({contributions:a.contributions+d.contributions,repayments:a.repayments+d.repayments,disbursements:a.disbursements+d.disbursements}),{contributions:0,repayments:0,disbursements:0});

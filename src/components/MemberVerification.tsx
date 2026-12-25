@@ -1,6 +1,6 @@
 import React,{useCallback,useEffect,useMemo,useState} from 'react'
 import {supabase} from '../lib/supabase'
-import {Camera,CheckCircle2,FileImage,RefreshCw,ShieldCheck,UploadCloud} from 'lucide-react'
+import {Camera,CheckCircle2,FileImage,RefreshCw,ShieldCheck} from 'lucide-react'
 
 type DocType='profile_photo'|'national_id_front'|'national_id_back'
 type Doc={document_type:DocType;status:string;file_name:string;file_size:number;uploaded_at:string;review_note?:string|null;signed_url?:string}
@@ -22,7 +22,7 @@ export default function MemberVerification({token}:{token:string}){
   if(file.size>8*1024*1024){setError('Image is too large. Maximum size is 8 MB.');return}
   const image=new Image(),url=URL.createObjectURL(file)
   image.onload=()=>{
-   if(image.width<600||image.height<600){URL.revokeObjectURL(url);setError('This image is too small. Please retake it in good light and keep the document or face in focus.');return}
+   if(image.width<600||image.height<350){URL.revokeObjectURL(url);setError('This image is too small. Please retake it in good light and keep the document or face in focus.');return}
    setFiles(v=>({...v,[type]:file}));setPreviews(v=>{if(v[type])URL.revokeObjectURL(v[type]);return {...v,[type]:url}})
   }
   image.onerror=()=>{URL.revokeObjectURL(url);setError('We could not read this image. Please take another photo.')}

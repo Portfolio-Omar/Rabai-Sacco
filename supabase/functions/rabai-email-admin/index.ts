@@ -13,6 +13,9 @@ async function deliver(to:string,subject:string,body:string,unsubscribeUrl:strin
  if(!response.ok||!result.success)throw new Error(result.error||'Mailer delivery failed.')
 }
 async function sendCampaign(db:any,campaign:any){
+ const {data:locked,error:lockError}=await db.from('rabai_email_campaigns').update({status:'sending'}).eq('id',campaign.id).in('status',['draft','scheduled','active','paused']).select('id').maybeSingle()
+ if(lockError)throw lockError
+ if(!locked)return {sent_count:0,failed_count:0,skipped:true}
  const {data:subs,error}=await db.from('rabai_email_subscribers').select('id,email,unsubscribe_token').eq('status','active').limit(1000)
  if(error)throw error
  const {data:run,error:runError}=await db.from('rabai_email_campaign_runs').insert({campaign_id:campaign.id,status:'sending'}).select('id').single()

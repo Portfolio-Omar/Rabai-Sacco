@@ -39,6 +39,16 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Verify Supabase build configuration
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::error::Missing GitHub Actions secrets VITE_SUPABASE_URL and/or VITE_SUPABASE_PUBLISHABLE_KEY. Add both under Settings > Secrets and variables > Actions, then rebuild."
+            exit 1
+          fi
+
       - name: Build web application
         run: npm run build
         env:
@@ -51,6 +61,12 @@ jobs:
       - name: Sync web app into Android project
         run: npx cap sync android
 
+      - name: Apply Rabai SACCO launcher icon
+        run: |
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26
+          cp android-brand/ic_launcher_foreground.xml android/app/src/main/res/drawable/ic_launcher_foreground.xml
+          cp android-brand/ic_launcher_background.xml android/app/src/main/res/drawable/ic_launcher_background.xml
+          cp android-brand/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
       - name: Build debug APK
         working-directory: android
         run: |

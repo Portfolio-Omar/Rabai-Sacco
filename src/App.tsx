@@ -10,6 +10,8 @@ type Summary={live_active_members:number;demo_active_members:number;live_net_sav
 type Tx={id:string;entry_no:string;entry_type:string;direction:string;amount:number;occurred_at:string;member_name:string|null;is_demo:boolean}
 const nav:{label:Page;icon:any;group:string}[]=[{label:'Overview',icon:LayoutDashboard,group:'WORKSPACE'},{label:'Members',icon:Users,group:'WORKSPACE'},{label:'Contributions',icon:Wallet,group:'MONEY MANAGEMENT'},{label:'Withdrawals',icon:ArrowUpRight,group:'MONEY MANAGEMENT'},{label:'Loan Applications',icon:HandCoins,group:'LOANS'},{label:'Active Loans',icon:CreditCard,group:'LOANS'},{label:'Repayments',icon:Wallet,group:'LOANS'},{label:'Loan History',icon:Activity,group:'LOANS'},{label:'Transactions',icon:Activity,group:'MONEY MANAGEMENT'},{label:'Reports',icon:FileBarChart,group:'INSIGHTS'},{label:'Member Requests',icon:Bell,group:'MEMBER SERVICES'},{label:'Notifications',icon:Bell,group:'MEMBER SERVICES'},{label:'Settings',icon:Settings,group:'SYSTEM'}]
 const money=(n:number)=>new Intl.NumberFormat('en-KE',{style:'currency',currency:'KES',maximumFractionDigits:0}).format(Number(n||0))
+const currentMonth=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+const monthBounds=(value:string)=>{const [y,m]=value.split('-').map(Number);return {start:new Date(y,m-1,1).toISOString(),end:new Date(y,m,1).toISOString(),days:new Date(y,m,0).getDate()}}
 const label=(s:string)=>s.replaceAll('_',' ').replace(/\\b\\w/g,c=>c.toUpperCase())
 export default function App(){
  const [page,setPage]=useState<Page>('Overview'),[menu,setMenu]=useState(false),[session,setSession]=useState<any>(null),[ready,setReady]=useState(false),[admin,setAdmin]=useState(false),[memberMode,setMemberMode]=useState(false)

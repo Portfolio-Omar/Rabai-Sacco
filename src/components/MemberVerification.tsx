@@ -1,4 +1,4 @@
-import React,{useCallback,useEffect,useMemo,useState} from 'react'
+import {useCallback,useEffect,useMemo,useState} from 'react'
 import {supabase} from '../lib/supabase'
 import {Camera,CheckCircle2,FileImage,RefreshCw,ShieldCheck} from 'lucide-react'
 

@@ -13,7 +13,7 @@ export default function PublicHomePage(){
   setBusy(true)
   const {data,error}=await supabase.functions.invoke('rabai-subscribe',{body:{email:email.trim(),full_name:name.trim(),consent}})
   if(error||!data?.success)setError(data?.error||error?.message||'We could not complete your subscription. Please try again.')
-  else{setNotice('You are subscribed! A welcome email is on its way.');setName('');setEmail('');setConsent(false)}
+  else{setNotice(data.already_subscribed?'This email is already subscribed to Rabai updates.':data.email_sent?'You are subscribed! A welcome email is on its way.':'Your subscription has been saved. Welcome email delivery is not configured yet.');setName('');setEmail('');setConsent(false)}
   setBusy(false)
  }
  async function unsubscribe(){

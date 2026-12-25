@@ -3,6 +3,22 @@ insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values('rabai-member-verification','rabai-member-verification',false,8388608,array['image/jpeg','image/png','image/webp'])
 on conflict(id) do update set public=false,file_size_limit=8388608,allowed_mime_types=array['image/jpeg','image/png','image/webp'];
 
+create table if not exists public.rabai_member_documents(
+ id uuid primary key default gen_random_uuid(),
+ member_id uuid not null references public.rabai_members(id) on delete cascade,
+ document_type text not null,
+ object_path text not null unique,
+ file_name text not null,
+ content_type text not null check(content_type in ('image/jpeg','image/png','image/webp')),
+ file_size bigint not null check(file_size>0 and file_size<=8388608),
+ status text not null default 'pending' check(status in ('pending','approved','rejected')),
+ review_note text,
+ uploaded_at timestamptz not null default now(),
+ reviewed_at timestamptz,
+ reviewed_by uuid references auth.users(id),
+ unique(member_id,document_type)
+);
+
 alter table public.rabai_member_documents drop constraint if exists rabai_member_documents_document_type_check;
 delete from public.rabai_member_documents p where p.document_type='passport_photo'
  and exists(select 1 from public.rabai_member_documents s where s.member_id=p.member_id and s.document_type='selfie');

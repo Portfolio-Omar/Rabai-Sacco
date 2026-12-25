@@ -32,8 +32,7 @@ export default function FinancialAccountingPage(){
   const interest=sum(r=>r.entry_type==='loan_interest_income'&&r.direction==='credit')
   const expenses=sum(r=>r.entry_type==='expense'&&r.direction==='debit')
   const legacyRepayments=sum(r=>r.entry_type==='loan_repayment'&&r.direction==='credit')
-  const operatingIncome=interest+legacyRepayments
-  return {contributions,withdrawals,repayments,disbursements,interest,legacyRepayments,expenses,operatingIncome,net:operatingIncome-expenses,entries:rows.length}
+  return {contributions,withdrawals,repayments,disbursements,interest,legacyRepayments,expenses,entries:rows.length}
  },[rows])
  const reportValue=(key:string)=>Number(summary?.[key]||0)
  const profit=reportValue('net_surplus')

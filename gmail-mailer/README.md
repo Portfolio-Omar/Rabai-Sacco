@@ -4,6 +4,8 @@ A small Node.js HTTP service that sends mail through Gmail SMTP using a Google A
 
 ## Deploy on Render
 
+**Important:** Render Free web services block outbound SMTP on ports 465 and 587. This Gmail SMTP service therefore requires a paid Render web-service plan. For free practice, run it locally on your computer, or use the Google Apps Script bridge already in `google-apps-script/` (that option sends through your Google account without an App Password).
+
 1. In Render, create **New + → Web Service** and connect `Portfolio-Omar/Rabai-Sacco`.
 2. Set **Root Directory** to `gmail-mailer`.
 3. Set **Runtime** to Node.
@@ -18,7 +20,7 @@ A small Node.js HTTP service that sends mail through Gmail SMTP using a Google A
 | `MAILER_SHARED_SECRET` | A separate long random secret, at least 32 characters |
 | `MAIL_FROM_NAME` | `Rabai SACCO` |
 
-7. Deploy. Test the service health URL: `https://YOUR-SERVICE.onrender.com/health`. It should return JSON with `ok: true`.
+7. Choose a paid instance plan that permits outbound SMTP, then deploy. Test the service health URL: `https://YOUR-SERVICE.onrender.com/health`. It should return JSON with `ok: true`.
 
 ## Connect Supabase
 

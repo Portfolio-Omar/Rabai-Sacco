@@ -9,7 +9,7 @@ const date=(v:string)=>v?new Date(v+'T00:00:00').toLocaleDateString('en-KE',{day
 const dayCount=(v:string)=>{if(!v)return null;const due=new Date(v+'T23:59:59').getTime();return Math.ceil((due-Date.now())/86400000)}
 const paidTypes=['loan_repayment','loan_principal_repayment','loan_interest_income']
 const nav=[{label:'Overview',icon:Home},{label:'My loans',icon:CreditCard},{label:'Loan applications',icon:HandCoins},{label:'Payments',icon:Wallet},{label:'Transactions',icon:Activity},{label:'Notifications',icon:Bell},{label:'Identity verification',icon:FileImage},{label:'My profile',icon:UserRound}]
-export default function MemberPortal({onBack}:{onBack:()=>void}){
+export default function MemberPortal(_props:{onBack:()=>void}){
  const [token,setToken]=useState(()=>sessionStorage.getItem('rabai_member_token')||'')
  const [memberNo,setMemberNo]=useState(''),[idPassword,setIdPassword]=useState(''),[data,setData]=useState<PortalData|null>(null)
  const [tab,setTab]=useState('Overview'),[navOpen,setNavOpen]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[success,setSuccess]=useState('')

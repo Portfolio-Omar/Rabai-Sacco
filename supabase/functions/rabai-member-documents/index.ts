@@ -31,7 +31,8 @@ Deno.serve(async(req)=>{
   if(action!=='upload'||!allowed.includes(documentType)||!file)return json({success:false,error:'Choose a valid document and image file.'},400)
   if(file.size<1||file.size>maxBytes)return json({success:false,error:'Each image must be smaller than 8 MB.'},400)
   if(!mimeExt[file.type])return json({success:false,error:'Use a JPG, PNG or WebP image.'},400)
-  const {data:previous}=await db.from('rabai_member_documents').select('object_path').eq('member_id',session.member_id).eq('document_type',documentType).maybeSingle()\n  const ext=mimeExt[file.type],path=session.member_id+'/'+documentType+'-'+crypto.randomUUID()+'.'+ext
+  const {data:previous}=await db.from('rabai_member_documents').select('object_path').eq('member_id',session.member_id).eq('document_type',documentType).maybeSingle()
+  const ext=mimeExt[file.type],path=session.member_id+'/'+documentType+'-'+crypto.randomUUID()+'.'+ext
   const bytes=new Uint8Array(await file.arrayBuffer())
   // Confirm the file signature matches its declared image type before storing it.
   const jpeg=bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff

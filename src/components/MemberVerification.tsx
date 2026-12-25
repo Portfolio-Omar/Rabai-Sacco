@@ -2,13 +2,13 @@ import React,{useCallback,useEffect,useMemo,useState} from 'react'
 import {supabase} from '../lib/supabase'
 import {Camera,CheckCircle2,FileImage,RefreshCw,ShieldCheck,UploadCloud} from 'lucide-react'
 
-type DocType='passport_photo'|'national_id_front'|'national_id_back'|'selfie'
-type Doc={document_type:DocType;status:string;file_name:string;file_size:number;uploaded_at:string;review_note?:string|null}
+type DocType='profile_photo'|'national_id_front'|'national_id_back'
+type Doc={document_type:DocType;status:string;file_name:string;file_size:number;uploaded_at:string;review_note?:string|null;signed_url?:string}
 const items:{type:DocType;title:string;hint:string;capture:'user'|'environment'}[]=[
- {type:'passport_photo',title:'Passport photo',hint:'A clear, recent photo showing your full face against a plain background.',capture:'user'},
+ {type:'profile_photo',title:'Profile photo · Live selfie',hint:'Take a clear selfie. This becomes your real profile picture in the member portal and administrator directory.',capture:'user'},
  {type:'national_id_front',title:'National ID · Front',hint:'Place the front of your original ID flat, with all text and edges visible.',capture:'environment'},
  {type:'national_id_back',title:'National ID · Back',hint:'Turn the ID over and capture the back clearly, without glare.',capture:'environment'},
- {type:'selfie',title:'Live selfie',hint:'Look directly at the camera, remove sunglasses and keep your face well lit.',capture:'user'}
+
 ]
 export default function MemberVerification({token}:{token:string}){
  const [docs,setDocs]=useState<Doc[]>([]),[previews,setPreviews]=useState<Record<string,string>>({}),[files,setFiles]=useState<Record<string,File>>({}),[busy,setBusy]=useState(false),[uploading,setUploading]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState('')
@@ -39,12 +39,12 @@ export default function MemberVerification({token}:{token:string}){
  }
  return <section className="member-panel member-verification-panel">
   <div className="member-section-heading"><div><span className="member-section-kicker">MEMBER IDENTITY CHECK</span><h2>Identity verification</h2></div><button className="member-refresh" onClick={()=>void load()} aria-label="Refresh document status"><RefreshCw size={16}/></button></div>
-  <p>Upload the four images below so the SACCO can confirm your membership identity. Use original, clear, uncropped images.</p>
-  <div className="member-verification-progress"><strong>{completed} of 4 documents submitted</strong><span>{docs.filter(d=>d.status==='approved').length} approved · {docs.filter(d=>d.status==='pending').length} under review</span></div>
+  <p>Upload the three images below so the SACCO can confirm your membership identity. Use original, clear, uncropped images.</p>
+  <div className="member-verification-progress"><strong>{completed} of 3 documents submitted</strong><span>{docs.filter(d=>d.status==='approved').length} approved · {docs.filter(d=>d.status==='pending').length} under review</span></div>
   <div className="member-verification-grid">{items.map(item=>{const saved=docs.find(d=>d.document_type===item.type);return <article className="member-document-card" key={item.type}>
    <div className="member-document-actions" style={{justifyContent:'space-between'}}><h3>{item.title}</h3>{saved&&<span className="member-document-status">{saved.status==='pending'?'Under review':saved.status}</span>}</div>
    <p>{item.hint}</p>
-   {previews[item.type]?<img className="member-document-preview" src={previews[item.type]} alt={item.title+' preview'}/>:<div className="member-document-preview" style={{display:'grid',placeItems:'center',color:'#7c8d82'}}><FileImage size={34}/></div>}
+   {previews[item.type]?<img className="member-document-preview" src={previews[item.type]} alt={item.title+' preview'}/>:saved?.signed_url?<img className="member-document-preview" src={saved.signed_url} alt={item.title+' uploaded'}/>:<div className="member-document-preview" style={{display:'grid',placeItems:'center',color:'#7c8d82'}}><FileImage size={34}/></div>}
    {saved&&!files[item.type]&&<p>Last uploaded: {new Date(saved.uploaded_at).toLocaleDateString('en-KE')}{saved.review_note?' · '+saved.review_note:''}</p>}
    <div className="member-document-actions"><label className="member-document-upload"><Camera size={15}/> {saved?'Replace image':'Take / choose photo'}<input type="file" accept="image/jpeg,image/png,image/webp" capture={item.capture} onChange={e=>choose(item.type,e.target.files?.[0])}/></label>
     {files[item.type]&&<button className="primary-button" disabled={busy} onClick={()=>void upload(item.type)}>{busy&&uploading===item.type?'Uploading…':'Upload securely'}</button>}

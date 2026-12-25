@@ -19,8 +19,17 @@ Deno.serve(async(req)=>{
   if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({success:false,error:'Enter a valid email address.'},400)
   const url=Deno.env.get('SUPABASE_URL')!,key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
   const db=createClient(url,key,{auth:{persistSession:false}})
-  const {data:subscriber,error}=await db.from('rabai_email_subscribers').upsert({email,full_name:fullName||null,status:'active',source:'website',consented_at:new Date().toISOString(),subscribed_at:new Date().toISOString(),unsubscribed_at:null,unsubscribe_token:crypto.randomUUID()},{onConflict:'email'}).select('id,email,unsubscribe_token').single()
-  if(error)throw error
+  const {data:existing,error:lookupError}=await db.from('rabai_email_subscribers').select('id,email,status,unsubscribe_token').eq('email',email).maybeSingle()
+  if(lookupError)throw lookupError
+  if(existing?.status==='active')return json({success:true,subscribed:true,already_subscribed:true,email_sent:false})
+  const now=new Date().toISOString()
+  const subscriberPayload={email,full_name:fullName||null,status:'active',source:'website',consented_at:now,subscribed_at:now,unsubscribed_at:null,unsubscribe_token:crypto.randomUUID()}
+  const write=existing
+   ? await db.from('rabai_email_subscribers').update(subscriberPayload).eq('id',existing.id).select('id,email,unsubscribe_token').single()
+   : await db.from('rabai_email_subscribers').insert(subscriberPayload).select('id,email,unsubscribe_token').single()
+  const subscriber=write.data
+  const error=write.error
+  if(error||!subscriber)throw error||new Error('Could not save subscriber.')
   const site=(Deno.env.get('RABAI_SITE_URL')||'').replace(/\/$/,'')
   const unsubscribeUrl=site+'/?unsubscribe='+subscriber.unsubscribe_token
   const greeting=fullName?'Hello '+esc(fullName)+',':'Hello there,'

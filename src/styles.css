@@ -344,3 +344,8 @@
 .member-admin-doc small{color:var(--muted,#718078)}
 .member-admin-doc-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .member-documents-admin{margin:18px 0}
+
+/* Member directory portraits */
+.member-directory-photo{width:38px;height:38px;flex:0 0 38px;border-radius:50%;object-fit:cover;display:block;background:#edf4ee;border:1px solid #e2ebe3}
+.member-name{align-items:center}
+.member-profile-tabs{flex-wrap:wrap}

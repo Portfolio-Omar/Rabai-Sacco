@@ -44,7 +44,7 @@ The admin composer can save drafts, send now, schedule a one-time campaign, or r
 select vault.create_secret('REPLACE_WITH_RABAI_EMAIL_CRON_SECRET', 'rabai_email_cron_secret', 'Rabai email scheduler secret');
 ```
 
-Schedule a dispatcher every five minutes (replace the project reference and use the same secret stored above):
+Enable the required extensions in Supabase Dashboard > Database > Extensions: `pg_cron`, `pg_net`, and `supabase_vault` (if they are not already enabled). Store the cron secret in Vault as above. Schedule a dispatcher every five minutes (replace the project reference and use the same secret stored above):
 ```sql
 select cron.schedule(
   'rabai-email-marketing-dispatch',

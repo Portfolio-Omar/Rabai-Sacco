@@ -18,7 +18,7 @@ Deno.serve(async(req)=>{
   if(contentType.includes('multipart/form-data')){const form=await req.formData();body={token:String(form.get('token')||''),action:String(form.get('action')||'upload'),document_type:String(form.get('document_type')||'')};const f=form.get('file');if(f instanceof File)file=f}
   else body=await req.json()
   const action=String(body.action||'list')
-  if(action==='admin_list'||action==='admin_review'){
+  if(action==='admin_list'||action==='admin_review'||action==='admin_profiles'){
    const auth=req.headers.get('Authorization')||''
    const jwt=auth.replace(/^Bearer\s+/i,'')
    if(!jwt)return json({success:false,error:'Administrator sign-in is required.'},401)
@@ -29,7 +29,7 @@ Deno.serve(async(req)=>{
    if(claims?.claims?.aal!=='aal2')return json({success:false,error:'Complete authenticator verification before reviewing member documents.'},403)
    const {data:admin}=await db.from('rabai_admins').select('user_id').eq('user_id',userData.user.id).maybeSingle()
    if(!admin)return json({success:false,error:'You are not authorized to review member documents.'},403)
-   if(action==='admin_list'){const memberId=String(body.member_id||'');if(!memberId)return json({success:false,error:'Member ID is required.'},400);return json({success:true,documents:await signedDocs(db,memberId)})}
+   if(action==='admin_profiles'){const {data:photos,error:photoError}=await db.from('rabai_member_documents').select('member_id,object_path,uploaded_at,status').eq('document_type','profile_photo').order('uploaded_at',{ascending:false});if(photoError)throw photoError;const latest=new Map<string,any>();for(const photo of photos||[])if(!latest.has(photo.member_id))latest.set(photo.member_id,photo);const signed=await Promise.all([...latest.entries()].map(async([member_id,photo])=>{const {data:signed,error:signError}=await db.storage.from('rabai-member-verification').createSignedUrl(photo.object_path,300);if(signError)throw signError;return {member_id,signed_url:signed.signedUrl,status:photo.status}}));return json({success:true,photos:signed})}if(action==='admin_list'){const memberId=String(body.member_id||'');if(!memberId)return json({success:false,error:'Member ID is required.'},400);return json({success:true,documents:await signedDocs(db,memberId)})}
    const status=String(body.status||'')
    if(!['approved','rejected'].includes(status))return json({success:false,error:'Choose approved or rejected.'},400)
    const {data:doc,error:docError}=await db.from('rabai_member_documents').update({status,review_note:String(body.review_note||'').slice(0,500)||null,reviewed_at:new Date().toISOString(),reviewed_by:userData.user.id}).eq('id',String(body.document_id||'')).select('member_id').single()

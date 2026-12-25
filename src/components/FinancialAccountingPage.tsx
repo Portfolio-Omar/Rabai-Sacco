@@ -38,14 +38,49 @@ export default function FinancialAccountingPage(){
  const profit=reportValue('net_surplus')
  const status=profit>0?'Operating surplus':profit<0?'Operating deficit':'Break-even'
  const exportExcel=()=>{
-  const lines=[['RABAI SACCO - FINANCIAL & ACCOUNTING REPORT'],['Period',month],[],['FINANCIAL POSITION (ALL TIME)'],['Metric','Amount (KES)'],['Member savings liability',reportValue('total_savings')],['Loan portfolio principal',reportValue('loan_portfolio')],['Interest income collected',reportValue('interest_collected')],['Operating expenses',reportValue('expenses')],['Net operating surplus',profit],['Cash movement estimate',reportValue('cash_available_movement')],['Overdue principal / PAR',reportValue('par')],[],['SELECTED MONTH ACTIVITY'],['Metric','Amount (KES)'],['Contributions',totals.contributions],['Withdrawals',totals.withdrawals],['Loan repayments received',totals.repayments],['Loan disbursements',totals.disbursements],['Interest income identified in ledger',totals.interest],['Legacy repayment entries (interest split not available)',totals.legacyRepayments],['Expenses',totals.expenses],[],['TRANSACTION LEDGER'],['Entry number','Date','Type','Direction','Amount (KES)','Method','Reference','Description','Member ID','Loan ID'],...rows.map(r=>[r.entry_no,new Date(r.occurred_at).toISOString(),pretty(r.entry_type),r.direction,r.amount,r.payment_method||'',r.reference_code||'',r.description||'',r.member_id||'',r.loan_id||''])]
-  const csv=lines.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\r\\n')
-  const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8;'})
-  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='rabai-financial-report-'+month+'.csv';a.click();URL.revokeObjectURL(url)
+  const lines=[['RABAI SACCO - FINANCIAL & ACCOUNTING REPORT'],['Period',month],[],['FINANCIAL POSITION (ALL TIME)'],['Metric','Amount (KES)'],['Member savings liability',reportValue('total_savings')],['Loan portfolio principal',reportValue('loan_portfolio')],['Interest income collected',reportValue('interest_collected')],['Operating expenses',reportValue('expenses')],['Net operating surplus',profit],['Cash movement estimate',reportValue('cash_available_movement')],['Overdue principal / PAR',reportValue('par')],[],['SELECTED MONTH ACTIVITY'],['Metric','Amount (KES)'],['Contributions',totals.contributions],['Withdrawals',totals.withdrawals],['Loan repayments received',totals.repayments],['Loan disbursements',totals.disbursements],['Interest income identified in ledger',totals.interest],['Legacy repayment entries (interest split unavailable)',totals.legacyRepayments],['Expenses',totals.expenses],[],['TRANSACTION LEDGER'],['Entry number','Date','Type','Direction','Amount (KES)','Method','Reference','Description','Member ID','Loan ID'],...rows.map(r=>[r.entry_no,new Date(r.occurred_at).toLocaleString('en-KE'),pretty(r.entry_type),r.direction,r.amount,r.payment_method||'',r.reference_code||'',r.description||'',r.member_id||'',r.loan_id||''])];
+  const csv=lines.map(row=>row.map(v=>'\\"'+String(v??'').replace(/\\"/g,'\\"\\"')+'\\"').join(',')).join('\\r\\n');
+  const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='rabai-financial-report-'+month+'.csv';document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }
+ const exportPdf=()=>{
+  const safe=(value:unknown)=>String(value??'').normalize('NFKD').replace(/[^\\x20-\\x7E]/g,' ').replace(/\\s+/g,' ').trim();
+  const esc=(value:unknown)=>safe(value).replace(/\\\\/g,'\\\\\\\\').replace(/\\(/g,'\\\\(').replace(/\\)/g,'\\\\)');
+  const money=(value:number)=>'KES '+Number(value||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const content:string[]=[];
+  const add=(text:string,size=9,bold=false,gap=15)=>content.push(JSON.stringify({text:safe(text),size,bold,gap}));
+  add('RABAI SACCO',20,true,25);add('FINANCIAL & ACCOUNTING REPORT',13,true,20);add('Reporting period: '+month,9,false,18);
+  add('FINANCIAL POSITION - ALL TIME',11,true,18);
+  [['Member savings liability',reportValue('total_savings')],['Loan portfolio principal',reportValue('loan_portfolio')],['Interest income collected',reportValue('interest_collected')],['Operating expenses',reportValue('expenses')],['Net operating surplus',profit],['Cash movement estimate',reportValue('cash_available_movement')],['Portfolio at risk (PAR)',reportValue('par')]].forEach(([label,value])=>add(String(label)+': '+money(Number(value)),9,false,14));
+  add('MONTHLY CASH ACTIVITY',11,true,18);
+  [['Contributions',totals.contributions],['Withdrawals',totals.withdrawals],['Loan repayments received',totals.repayments],['Loan disbursements',totals.disbursements],['Interest income identified in ledger',totals.interest],['Expenses',totals.expenses]].forEach(([label,value])=>add(String(label)+': '+money(Number(value)),9,false,14));
+  add('ACCOUNTING NOTE',10,true,16);add('Contributions and principal repayments are not profit. Surplus is interest income collected less recorded operating expenses.',8,false,12);add('Cash movement is an estimate, not a verified bank balance. This management report is not an audited financial statement.',8,false,18);
+  add('TRANSACTION LEDGER',11,true,18);
+  add('Entry | Date | Type | Flow | Amount (KES) | Method / Reference',8,true,13);
+  rows.forEach(r=>{
+   const line=[r.entry_no,new Date(r.occurred_at).toLocaleDateString('en-KE'),pretty(r.entry_type),r.direction==='credit'?'In':'Out',Number(r.amount||0).toLocaleString('en-KE',{maximumFractionDigits:2}),[r.payment_method,r.reference_code].filter(Boolean).join('/')].map(safe).join(' | ');
+   add(line,7,false,12);
+   if(r.description)add('  '+safe(r.description),6,false,10);
+  });
+  const pageLines:string[][]=[];let current:string[]=[];let used=0;
+  for(const item of content){const o=JSON.parse(item) as {text:string;size:number;bold:boolean;gap:number};const maxChars=Math.max(35,Math.floor(520/(o.size*.52)));const wrapped=o.text.match(new RegExp('.{1,'+maxChars+'}(?:\\\\s|$)|.{1,'+maxChars+'}','g'))||[''];for(const part of wrapped){if(used+o.gap>730&&current.length){pageLines.push(current);current=[];used=0}current.push(JSON.stringify({...o,text:part.trim(),gap:current.length?o.gap:0}));used+=o.gap}}if(current.length)pageLines.push(current);
+  const objects:string[]=[];const addObj=(body:string)=>{objects.push(body);return objects.length};
+  const catalogId=addObj('');const pagesId=addObj('');const fontId=addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');const boldFontId=addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');const pageIds:number[]=[];
+  pageLines.forEach((lines,index)=>{
+   let stream='';let y=790;
+   stream+='0.09 0.22 0.16 rg 42 '+(y-8)+' 511 30 re f\\n';stream+='1 1 1 rg BT /F2 11 Tf 54 '+(y+1)+' Td (RABAI SACCO  |  FINANCIAL REPORT) Tj ET\\n';y-=43;
+   lines.forEach(raw=>{const o=JSON.parse(raw) as {text:string;size:number;bold:boolean;gap:number};y-=o.gap;if(y<45)return;stream+='0.12 0.18 0.14 rg BT /'+(o.bold?'F2':'F1')+' '+o.size+' Tf 48 '+y+' Td ('+esc(o.text)+') Tj ET\\n';});
+   stream+='0.4 0.45 0.42 rg BT /F1 7 Tf 48 25 Td (Rabai SACCO  -  Confidential management report) Tj ET\\n';stream+='0.4 0.45 0.42 rg BT /F1 7 Tf 490 25 Td ('+(index+1)+' / '+pageLines.length+') Tj ET\\n';
+   const streamId=addObj('<< /Length '+stream.length+' >>\\nstream\\n'+stream+'endstream');
+   const pageId=addObj('<< /Type /Page /Parent '+pagesId+' 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 '+fontId+' 0 R /F2 '+boldFontId+' 0 R >> >> /Contents '+streamId+' 0 R >>');pageIds.push(pageId);
+  });
+  objects[catalogId-1]='<< /Type /Catalog /Pages '+pagesId+' 0 R >>';objects[pagesId-1]='<< /Type /Pages /Kids ['+pageIds.map(n=>n+' 0 R').join(' ') +'] /Count '+pageIds.length+' >>';
+  let pdf='%PDF-1.4\\n';const offsets=[0];objects.forEach((obj,i)=>{offsets.push(pdf.length);pdf+=(i+1)+' 0 obj\\n'+obj+'\\nendobj\\n'});const xref=pdf.length;pdf+='xref\\n0 '+(objects.length+1)+'\\n0000000000 65535 f \\n';for(let i=1;i<offsets.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \\n';pdf+='trailer\\n<< /Size '+(objects.length+1)+' /Root '+catalogId+' 0 R >>\\nstartxref\\n'+xref+'\\n%%EOF';
+  const blob=new Blob([pdf],{type:'application/pdf'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='rabai-financial-report-'+month+'.pdf';document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1500);
  }
  return <div className="finance-center">
   <section className="finance-hero"><div><span className="finance-kicker">FINANCE · ACCOUNTING · CONTROL</span><h2>Financial & Accounting Center</h2><p>Understand the SACCO's financial health using posted, non-demo ledger records.</p></div><div className="finance-hero-icon"><Landmark size={30}/></div></section>
-  <div className="finance-toolbar"><label>Monthly activity period<input type="month" value={month} max={monthNow()} onChange={e=>setMonth(e.target.value)}/></label><div><button className="outline-button" onClick={()=>void load()} disabled={loading}><RefreshCw size={15}/> Refresh</button><button className="outline-button" onClick={exportExcel}><FileSpreadsheet size={15}/> Export Excel (CSV)</button><button className="primary-button" onClick={()=>window.print()}><FileText size={15}/> Export PDF</button></div></div>
+  <div className="finance-toolbar"><label>Monthly activity period<input type="month" value={month} max={monthNow()} onChange={e=>setMonth(e.target.value)}/></label><div><button className="outline-button" onClick={()=>void load()} disabled={loading}><RefreshCw size={15}/> Refresh</button><button className="outline-button" onClick={exportExcel}><FileSpreadsheet size={15}/> Export Excel (CSV)</button><button className="primary-button" onClick={exportPdf}><FileText size={15}/> Download PDF</button></div></div>
   {error&&<div className="error-banner"><strong>Financial data could not be fully loaded</strong><span>{error}</span></div>}
   <section className={'finance-profit '+(profit<0?'negative':profit>0?'positive':'neutral')}><div><span>ALL-TIME OPERATING RESULT</span><strong>{loading?'Loading…':kes(profit)}</strong><small>{status} · interest income actually collected less recorded operating expenses</small></div><div className="finance-profit-status">{profit<0?<TrendingDown/>:<TrendingUp/>}{status}</div></section>
   <div className="finance-kpi-grid">

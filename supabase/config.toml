@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.rabai-email-admin]
 verify_jwt = false
+
+[functions.rabai-member-documents]
+verify_jwt = false

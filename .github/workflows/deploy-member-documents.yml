@@ -1,0 +1,36 @@
+name: Deploy Rabai member documents function
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/rabai-member-documents/**'
+      - 'supabase/config.toml'
+      - '.github/workflows/deploy-member-documents.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Deploy member documents to Supabase
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate deployment secrets
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+        run: |
+          test -n "$SUPABASE_ACCESS_TOKEN" || (echo "::error::Add SUPABASE_ACCESS_TOKEN in GitHub Actions secrets." && exit 1)
+          test -n "$SUPABASE_PROJECT_ID" || (echo "::error::Add SUPABASE_PROJECT_ID in GitHub Actions secrets." && exit 1)
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Deploy Edge Function
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: supabase functions deploy rabai-member-documents --project-ref ${{ secrets.SUPABASE_PROJECT_ID }}

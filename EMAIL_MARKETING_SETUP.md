@@ -22,6 +22,12 @@ Set these under Supabase Dashboard > Edge Functions > Secrets (or with Supabase 
 
 Supabase already supplies `SUPABASE_URL`, `SUPABASE_ANON_KEY` / `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions. Never put the service-role key in Vite environment variables.
 
+You can set the four project secrets from a terminal after installing/logging in to the Supabase CLI:
+
+```bash
+supabase secrets set RABAI_MAILER_URL="YOUR_APPS_SCRIPT_WEB_APP_URL" RABAI_MAILER_SECRET="YOUR_LONG_RANDOM_MAILER_SECRET" RABAI_SITE_URL="YOUR_PUBLIC_NETLIFY_SITE_URL" RABAI_EMAIL_CRON_SECRET="A_DIFFERENT_LONG_RANDOM_SECRET" --project-ref ibrxgolfavywvynzhvcq
+```
+
 Deploy the three functions:
 - `rabai-subscribe`
 - `rabai-unsubscribe`

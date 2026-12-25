@@ -1,4 +1,5 @@
 import React,{useEffect,useState,useCallback} from 'react'
+import {Capacitor} from '@capacitor/core'
 import {Users,Wallet,HandCoins,CreditCard,Activity,ArrowUpRight,CalendarDays,Mail,LogOut,ShieldCheck,Menu,X,LayoutDashboard,FileBarChart,Settings,Bell,Search,BookOpen} from 'lucide-react'
 import {supabase,isSupabaseConfigured} from './lib/supabase'
 import MembersPage from './components/MembersPage'
@@ -17,7 +18,7 @@ const currentMonth=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.g
 const monthBounds=(value:string)=>{const [y,m]=value.split('-').map(Number);return {start:new Date(y,m-1,1).toISOString(),end:new Date(y,m,1).toISOString(),days:new Date(y,m,0).getDate()}}
 const label=(s:string)=>s.replaceAll('_',' ').replace(/\\b\\w/g,c=>c.toUpperCase())
 export default function App(){
- const [page,setPage]=useState<Page>('Overview'),[menu,setMenu]=useState(false),[session,setSession]=useState<any>(null),[ready,setReady]=useState(false),[admin,setAdmin]=useState(false),[memberMode,setMemberMode]=useState(()=>new URLSearchParams(window.location.search).get('portal')==='member')
+ const [page,setPage]=useState<Page>('Overview'),[menu,setMenu]=useState(false),[session,setSession]=useState<any>(null),[ready,setReady]=useState(false),[admin,setAdmin]=useState(false),[memberMode,setMemberMode]=useState(()=>Capacitor.isNativePlatform()||new URLSearchParams(window.location.search).get('portal')==='member')
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[authError,setAuthError]=useState(''),[busy,setBusy]=useState(false)
  const [authStage,setAuthStage]=useState<'password'|'enroll'|'challenge'>('password'),[mfaFactorId,setMfaFactorId]=useState(''),[mfaQr,setMfaQr]=useState(''),[mfaSecret,setMfaSecret]=useState(''),[mfaCode,setMfaCode]=useState(''),[mfaBusy,setMfaBusy]=useState(false)
  const [summary,setSummary]=useState<Summary|null>(null),[tx,setTx]=useState<Tx[]>([]),[dailyRows,setDailyRows]=useState<any[]>([]),[performanceMonth,setPerformanceMonth]=useState(currentMonth),[loanMetrics,setLoanMetrics]=useState({disbursementRate:0,collectionRate:0,disbursedCount:0,totalLoans:0,principalOutstanding:0}),[error,setError]=useState(''),[loading,setLoading]=useState(false)

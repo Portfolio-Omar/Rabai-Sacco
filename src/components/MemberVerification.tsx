@@ -46,7 +46,9 @@ export default function MemberVerification({token}:{token:string}){
    <p>{item.hint}</p>
    {previews[item.type]?<img className="member-document-preview" src={previews[item.type]} alt={item.title+' preview'}/>:saved?.signed_url?<img className="member-document-preview" src={saved.signed_url} alt={item.title+' uploaded'}/>:<div className="member-document-preview" style={{display:'grid',placeItems:'center',color:'#7c8d82'}}><FileImage size={34}/></div>}
    {saved&&!files[item.type]&&<p>Last uploaded: {new Date(saved.uploaded_at).toLocaleDateString('en-KE')}{saved.review_note?' · '+saved.review_note:''}</p>}
-   <div className="member-document-actions"><label className="member-document-upload"><Camera size={15}/> {saved?'Replace image':'Take / choose photo'}<input type="file" accept="image/jpeg,image/png,image/webp" capture={item.capture} onChange={e=>choose(item.type,e.target.files?.[0])}/></label>
+   <div className="member-document-actions member-document-source-actions">
+    <label className="member-document-upload"><FileImage size={15}/> Choose from device<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{choose(item.type,e.target.files?.[0]);e.currentTarget.value=''}}/></label>
+    <label className="member-document-upload"><Camera size={15}/> Take photo<input type="file" accept="image/jpeg,image/png,image/webp" capture={item.capture} onChange={e=>{choose(item.type,e.target.files?.[0]);e.currentTarget.value=''}}/></label>
     {files[item.type]&&<button className="primary-button" disabled={busy} onClick={()=>void upload(item.type)}>{busy&&uploading===item.type?'Uploading…':'Upload securely'}</button>}
    </div>
   </article>})}</div>

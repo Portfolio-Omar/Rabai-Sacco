@@ -34,7 +34,7 @@ export default function MemberVerification({token}:{token:string}){
   const form=new FormData();form.append('action','upload');form.append('token',token);form.append('document_type',type);form.append('file',file,file.name)
   const {data,error}=await supabase.functions.invoke('rabai-member-documents',{body:form})
   if(error||!data?.success)setError(data?.error||error?.message||'Upload failed. Please try again.')
-  else{setNotice(data.message||'Uploaded successfully.');setFiles(v=>{const next={...v};delete next[type];return next});await load()}
+  else{setNotice(data.message||'Uploaded successfully.');if(type==='profile_photo')window.dispatchEvent(new Event('rabai-profile-photo-updated'));setFiles(v=>{const next={...v};delete next[type];return next});await load()}
   setBusy(false);setUploading('')
  }
  return <section className="member-panel member-verification-panel">

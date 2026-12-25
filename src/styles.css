@@ -491,3 +491,10 @@
 .member-header-logo{width:42px;height:42px;object-fit:contain;flex:0 0 auto}
 .member-brand{gap:10px}
 @media(max-width:480px){.member-login-screen{padding:16px}.member-login-card{padding:25px 20px}.member-login-logo{width:92px;height:92px}.public-logo-image{width:46px;height:46px}}
+
+/* Consistent Rabai logo across admin and member experiences */
+.admin-auth-logo{width:100px;height:100px;object-fit:contain;display:block;margin:0 auto 12px}
+.admin-sidebar-logo{width:48px;height:48px;object-fit:contain;display:block;flex:0 0 auto}
+.brand{align-items:center;gap:11px}
+.member-header-logo{width:46px;height:46px}
+@media(max-width:600px){.admin-auth-logo{width:88px;height:88px}.admin-sidebar-logo{width:43px;height:43px}}

@@ -1,0 +1,8 @@
+[functions.rabai-subscribe]
+verify_jwt = false
+
+[functions.rabai-unsubscribe]
+verify_jwt = false
+
+[functions.rabai-email-admin]
+verify_jwt = false

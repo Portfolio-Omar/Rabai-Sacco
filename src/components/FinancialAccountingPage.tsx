@@ -44,8 +44,8 @@ export default function FinancialAccountingPage(){
   const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='rabai-financial-report-'+month+'.csv';document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
  }
  const exportPdf=()=>{
-  const safe=(value:unknown)=>String(value??'').normalize('NFKD').replace(/[^\\x20-\\x7E]/g,' ').replace(/\\s+/g,' ').trim();
-  const esc=(value:unknown)=>safe(value).replace(/\\\\/g,'\\\\\\\\').replace(/\\(/g,'\\\\(').replace(/\\)/g,'\\\\)');
+  const safe=(value:unknown)=>String(value??'').normalize('NFKD').replace(/[^\x20-\x7E]/g,' ').replace(/\s+/g,' ').trim();
+  const esc=(value:unknown)=>safe(value).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
   const money=(value:number)=>'KES '+Number(value||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
   const content:string[]=[];
   const add=(text:string,size=9,bold=false,gap=15)=>content.push(JSON.stringify({text:safe(text),size,bold,gap}));
@@ -63,19 +63,19 @@ export default function FinancialAccountingPage(){
    if(r.description)add('  '+safe(r.description),6,false,10);
   });
   const pageLines:string[][]=[];let current:string[]=[];let used=0;
-  for(const item of content){const o=JSON.parse(item) as {text:string;size:number;bold:boolean;gap:number};const maxChars=Math.max(35,Math.floor(520/(o.size*.52)));const wrapped=o.text.match(new RegExp('.{1,'+maxChars+'}(?:\\\\s|$)|.{1,'+maxChars+'}','g'))||[''];for(const part of wrapped){if(used+o.gap>730&&current.length){pageLines.push(current);current=[];used=0}current.push(JSON.stringify({...o,text:part.trim(),gap:current.length?o.gap:0}));used+=o.gap}}if(current.length)pageLines.push(current);
+  for(const item of content){const o=JSON.parse(item) as {text:string;size:number;bold:boolean;gap:number};const maxChars=Math.max(35,Math.floor(520/(o.size*.52)));const wrapped=o.text.match(new RegExp('.{1,'+maxChars+'}(?:\\s|$)|.{1,'+maxChars+'}','g'))||[''];for(const part of wrapped){if(used+o.gap>730&&current.length){pageLines.push(current);current=[];used=0}current.push(JSON.stringify({...o,text:part.trim(),gap:current.length?o.gap:0}));used+=o.gap}}if(current.length)pageLines.push(current);
   const objects:string[]=[];const addObj=(body:string)=>{objects.push(body);return objects.length};
   const catalogId=addObj('');const pagesId=addObj('');const fontId=addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');const boldFontId=addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');const pageIds:number[]=[];
   pageLines.forEach((lines,index)=>{
    let stream='';let y=790;
-   stream+='0.09 0.22 0.16 rg 42 '+(y-8)+' 511 30 re f\\n';stream+='1 1 1 rg BT /F2 11 Tf 54 '+(y+1)+' Td (RABAI SACCO  |  FINANCIAL REPORT) Tj ET\\n';y-=43;
-   lines.forEach(raw=>{const o=JSON.parse(raw) as {text:string;size:number;bold:boolean;gap:number};y-=o.gap;if(y<45)return;stream+='0.12 0.18 0.14 rg BT /'+(o.bold?'F2':'F1')+' '+o.size+' Tf 48 '+y+' Td ('+esc(o.text)+') Tj ET\\n';});
-   stream+='0.4 0.45 0.42 rg BT /F1 7 Tf 48 25 Td (Rabai SACCO  -  Confidential management report) Tj ET\\n';stream+='0.4 0.45 0.42 rg BT /F1 7 Tf 490 25 Td ('+(index+1)+' / '+pageLines.length+') Tj ET\\n';
-   const streamId=addObj('<< /Length '+stream.length+' >>\\nstream\\n'+stream+'endstream');
+   stream+='0.09 0.22 0.16 rg 42 '+(y-8)+' 511 30 re f\n';stream+='1 1 1 rg BT /F2 11 Tf 54 '+(y+1)+' Td (RABAI SACCO  |  FINANCIAL REPORT) Tj ET\n';y-=43;
+   lines.forEach(raw=>{const o=JSON.parse(raw) as {text:string;size:number;bold:boolean;gap:number};y-=o.gap;if(y<45)return;stream+='0.12 0.18 0.14 rg BT /'+(o.bold?'F2':'F1')+' '+o.size+' Tf 48 '+y+' Td ('+esc(o.text)+') Tj ET\n';});
+   stream+='0.4 0.45 0.42 rg BT /F1 7 Tf 48 25 Td (Rabai SACCO  -  Confidential management report) Tj ET\n';stream+='0.4 0.45 0.42 rg BT /F1 7 Tf 490 25 Td ('+(index+1)+' / '+pageLines.length+') Tj ET\n';
+   const streamId=addObj('<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream');
    const pageId=addObj('<< /Type /Page /Parent '+pagesId+' 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 '+fontId+' 0 R /F2 '+boldFontId+' 0 R >> >> /Contents '+streamId+' 0 R >>');pageIds.push(pageId);
   });
   objects[catalogId-1]='<< /Type /Catalog /Pages '+pagesId+' 0 R >>';objects[pagesId-1]='<< /Type /Pages /Kids ['+pageIds.map(n=>n+' 0 R').join(' ') +'] /Count '+pageIds.length+' >>';
-  let pdf='%PDF-1.4\\n';const offsets=[0];objects.forEach((obj,i)=>{offsets.push(pdf.length);pdf+=(i+1)+' 0 obj\\n'+obj+'\\nendobj\\n'});const xref=pdf.length;pdf+='xref\\n0 '+(objects.length+1)+'\\n0000000000 65535 f \\n';for(let i=1;i<offsets.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \\n';pdf+='trailer\\n<< /Size '+(objects.length+1)+' /Root '+catalogId+' 0 R >>\\nstartxref\\n'+xref+'\\n%%EOF';
+  let pdf='%PDF-1.4\n';const offsets=[0];objects.forEach((obj,i)=>{offsets.push(pdf.length);pdf+=(i+1)+' 0 obj\n'+obj+'\nendobj\n'});const xref=pdf.length;pdf+='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';for(let i=1;i<offsets.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';pdf+='trailer\n<< /Size '+(objects.length+1)+' /Root '+catalogId+' 0 R >>\nstartxref\n'+xref+'\n%%EOF';
   const blob=new Blob([pdf],{type:'application/pdf'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='rabai-financial-report-'+month+'.pdf';document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1500);
  }
  return <div className="finance-center">

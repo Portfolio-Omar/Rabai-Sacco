@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import express from 'express';
 import nodemailer from 'nodemailer';
 
@@ -7,7 +8,7 @@ app.use(express.json({ limit: '256kb' }));
 
 const port = Number(process.env.PORT || 8080);
 const gmailUser = (process.env.GMAIL_USER || '').trim();
-const gmailAppPassword = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
+const gmailAppPassword = (process.env.GMAIL_APP_PASSWORD || '').replace(/\\s+/g, '');
 const sharedSecret = process.env.MAILER_SHARED_SECRET || '';
 const fromName = process.env.MAIL_FROM_NAME || 'Rabai SACCO';
 
@@ -48,7 +49,7 @@ app.post('/send', async (req, res) => {
     const htmlBody = String(req.body?.htmlBody || '');
     const textBody = String(req.body?.textBody || '');
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to) || to.length > 254) {
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(to) || to.length > 254) {
       return res.status(400).json({ success: false, error: 'A valid recipient email is required.' });
     }
     if (!subject || subject.length > 180) {

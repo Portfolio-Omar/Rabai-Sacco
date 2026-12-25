@@ -1,3 +1,5 @@
+project_id = "ibrxgolfavywvynzhvcq"
+
 [functions.rabai-subscribe]
 verify_jwt = false
 

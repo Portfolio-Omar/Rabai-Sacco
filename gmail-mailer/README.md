@@ -1,40 +1,66 @@
 # Rabai SACCO Gmail Mailer
 
-A small Node.js HTTP service that sends mail through Gmail SMTP using a Google App Password. The App Password is stored only as a hosting environment variable; never put it in the frontend, Supabase SQL, or GitHub.
+A small Node.js HTTP service that sends email through Gmail SMTP using a Google App Password. Gmail credentials are read from a private local `.env` file or secure hosting environment variables. Never put real credentials in the frontend, Supabase SQL, or GitHub.
+
+## Run locally for free
+
+1. Install Node.js 20 or newer.
+2. Open a terminal in this folder (`gmail-mailer`).
+3. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+4. Copy `.env.example` to a new file named `.env`.
+5. Edit `.env` and enter your Gmail address, your newly generated Google App Password, and a separate long random mailer secret. Do not paste these values into ChatGPT or commit the file.
+6. Start the mailer:
+
+   ```bash
+   npm start
+   ```
+
+7. Open `http://localhost:8080/health`. It should return `ok: true`.
+
+To send a test message from PowerShell, replace the placeholders and run:
+
+```powershell
+$body = @{
+  token = "YOUR_MAILER_SHARED_SECRET"
+  to = "YOUR_TEST_RECIPIENT@gmail.com"
+  subject = "Rabai SACCO mailer test"
+  textBody = "Your Gmail SMTP mailer is working."
+} | ConvertTo-Json
+
+Invoke-RestMethod -Method Post -Uri "http://localhost:8080/send" -ContentType "application/json" -Body $body
+```
+
+## Important: local testing versus live subscriptions
+
+A mailer running at `localhost` is reachable only from your own computer. Supabase's hosted Edge Functions cannot call your laptop's localhost address. This local setup lets you verify Gmail SMTP and send local test messages. To send welcome emails to real public subscribers or scheduled campaigns from the live website, the mailer must later be hosted at a public HTTPS address (or securely exposed through a tunnel) and configured as the Supabase mailer endpoint.
 
 ## Deploy on Render
 
-**Important:** Render Free web services block outbound SMTP on ports 465 and 587. This Gmail SMTP service therefore requires a paid Render web-service plan. For free practice, run it locally on your computer, or use the Google Apps Script bridge already in `google-apps-script/` (that option sends through your Google account without an App Password).
+Render Free web services block outbound SMTP on ports 465 and 587. This Gmail SMTP service therefore requires a paid Render web-service plan. For free practice, run it locally.
 
-1. In Render, create **New + → Web Service** and connect `Portfolio-Omar/Rabai-Sacco`.
-2. Set **Root Directory** to `gmail-mailer`.
-3. Set **Runtime** to Node.
-4. Set **Build Command** to `npm install`.
-5. Set **Start Command** to `npm start`.
-6. Add these environment variables in Render (do not commit them):
+1. Create a Render Web Service connected to `Portfolio-Omar/Rabai-Sacco`.
+2. Set **Root Directory** to `gmail-mailer`, **Build Command** to `npm install`, and **Start Command** to `npm start`.
+3. Add `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `MAILER_SHARED_SECRET`, and optionally `MAIL_FROM_NAME` as private environment variables.
+4. Deploy and test `https://YOUR-SERVICE.onrender.com/health`.
 
-| Key | Value |
-|---|---|
-| `GMAIL_USER` | The full Gmail address that will send the messages |
-| `GMAIL_APP_PASSWORD` | The new 16-character Google App Password (spaces optional) |
-| `MAILER_SHARED_SECRET` | A separate long random secret, at least 32 characters |
-| `MAIL_FROM_NAME` | `Rabai SACCO` |
-
-7. Choose a paid instance plan that permits outbound SMTP, then deploy. Test the service health URL: `https://YOUR-SERVICE.onrender.com/health`. It should return JSON with `ok: true`.
-
-## Connect Supabase
+## Connect Supabase when the mailer has a public HTTPS URL
 
 In Supabase → Project Settings → Edge Functions → Secrets, set:
 
-- `RABAI_MAILER_URL` = `https://YOUR-SERVICE.onrender.com/send`
-- `RABAI_MAILER_SECRET` = the exact same value as Render's `MAILER_SHARED_SECRET`
+- `RABAI_MAILER_URL` = the public mailer `/send` URL
+- `RABAI_MAILER_SECRET` = the same value as `MAILER_SHARED_SECRET`
 
-The existing subscription and campaign Edge Functions already send the expected JSON payload to this endpoint. No Gmail credential is needed in Supabase.
+The existing subscription and campaign Edge Functions send the expected JSON payload to this endpoint. Gmail credentials stay on the mailer server and are not needed in Supabase.
 
 ## Security
 
 - Never share or commit `GMAIL_APP_PASSWORD` or `MAILER_SHARED_SECRET`.
-- Keep the App Password in Render environment variables only.
-- Revoke the App Password in Google Account settings if it is exposed.
-- This service accepts only requests carrying the shared secret and sends from the configured Gmail account.
-- Gmail has sending limits and is not designed for high-volume bulk marketing. Start with small, consent-based lists and include a working unsubscribe link in every campaign.
+- The root repository `.gitignore` excludes `.env` and `.env.*`; only the safe `.env.example` template is committed.
+- Revoke the Google App Password in Google Account settings if it is exposed.
+- Send only to people who consented, and include a working unsubscribe link in marketing campaigns.
+- Gmail has sending limits and is not intended for high-volume bulk marketing.

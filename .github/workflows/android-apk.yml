@@ -7,6 +7,7 @@ on:
     paths:
       - 'src/**'
       - 'public/**'
+      - 'android-brand/**'
       - 'index.html'
       - 'package.json'
       - 'package-lock.json'
@@ -61,12 +62,24 @@ jobs:
       - name: Sync web app into Android project
         run: npx cap sync android
 
-      - name: Apply Rabai SACCO launcher icon
+      - name: Generate Android launcher icons from the official logo
         run: |
-          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26
-          cp android-brand/ic_launcher_foreground.xml android/app/src/main/res/drawable/ic_launcher_foreground.xml
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin imagemagick
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/drawable-nodpi android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi
+          rsvg-convert -w 368 -h 368 public/rabai-logo.svg > /tmp/rabai-logo.png
+          convert -size 512x512 xc:none /tmp/icon-canvas.png
+          composite -gravity center /tmp/rabai-logo.png /tmp/icon-canvas.png /tmp/rabai-adaptive-foreground.png
+          for spec in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
+            density="${spec%%:*}"
+            size="${spec##*:}"
+            convert /tmp/icon-canvas.png -resize ${size}x${size} android/app/src/main/res/mipmap-${density}/ic_launcher.png
+          done
+          cp /tmp/rabai-adaptive-foreground.png android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.png
           cp android-brand/ic_launcher_background.xml android/app/src/main/res/drawable/ic_launcher_background.xml
           cp android-brand/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          cp android-brand/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+
       - name: Build debug APK
         working-directory: android
         run: |

@@ -1,0 +1,38 @@
+name: Supabase database activity check
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Daily at 06:17 UTC (09:17 East Africa Time).
+    - cron: '17 6 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  database-activity:
+    name: Run a safe database read
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify Supabase secrets
+        env:
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::Missing VITE_SUPABASE_URL or VITE_SUPABASE_PUBLISHABLE_KEY GitHub Actions secret."
+            exit 1
+          fi
+
+      - name: Query Rabai SACCO database
+        env:
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --request POST "$SUPABASE_URL/rest/v1/rpc/rabai_keepalive" \
+            --header "apikey: $SUPABASE_ANON_KEY" \
+            --header "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            --header "Content-Type: application/json" \
+            --data '{}'
+          echo "Rabai SACCO database health check completed."

@@ -1,6 +1,6 @@
 import React,{useEffect,useState,useCallback} from 'react'
 import {Capacitor} from '@capacitor/core'
-import {Users,Wallet,HandCoins,CreditCard,Activity,ArrowUpRight,CalendarDays,Mail,LogOut,ShieldCheck,Menu,X,LayoutDashboard,FileBarChart,Settings,Bell,Search,BookOpen} from 'lucide-react'
+import {Users,Wallet,HandCoins,CreditCard,Activity,ArrowUpRight,CalendarDays,Mail,LogOut,Menu,X,LayoutDashboard,FileBarChart,Settings,Bell,Search,BookOpen} from 'lucide-react'
 import {supabase,isSupabaseConfigured} from './lib/supabase'
 import MembersPage from './components/MembersPage'
 import OperationsPage from './components/OperationsPage'

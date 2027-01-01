@@ -1,5 +1,5 @@
-import React,{useEffect,useRef,useState} from 'react'
-import {Download,FileDown,ShieldCheck,IdCard,CheckCircle2} from 'lucide-react'
+import {useEffect,useRef,useState} from 'react'
+import {Download,FileDown,ShieldCheck,CheckCircle2} from 'lucide-react'
 import * as QRCode from 'qrcode'
 import {jsPDF} from 'jspdf'
 

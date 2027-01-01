@@ -522,3 +522,84 @@
 .performance-chart-legend span{display:flex;align-items:center;gap:6px}.performance-chart-legend i{width:8px;height:8px;border-radius:2px;display:inline-block}.legend-blue{background:#2785c8}.legend-green{background:#38a66b}.legend-purple{background:#8064bd}
 .performance-chart-wrap{overflow:hidden}
 @media(max-width:760px){.dashboard-shortcuts{align-items:flex-start;flex-direction:column;gap:10px;padding:12px}.shortcuts-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.shortcuts-actions button{min-height:38px;padding:8px 6px;font-size:9px}.dashboard-main-kpis{grid-template-columns:1fr;gap:8px}.main-kpi{padding:13px 15px}.main-kpi strong{font-size:22px}.executive-summary-panel{padding:10px}.executive-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.executive-summary-grid article{min-height:78px;padding:10px 7px}.executive-summary-grid article strong{font-size:15px}.collection-rate-panel{padding:12px}.dashboard-section-title{line-height:1.5}.dashboard-section-title small{display:block;margin:3px 0 0}}
+
+/* Interactive distribution calendar */
+.distribution-calendar-panel{padding:18px;margin:16px 0;min-width:0}
+.distribution-calendar-heading{align-items:center;gap:12px}
+.distribution-calendar-heading h2{display:flex;align-items:center;gap:8px}
+.distribution-calendar-tools{display:flex;gap:7px;flex-shrink:0}
+.distribution-calendar-tools button,.distribution-month-bar button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #e2e9e3;border-radius:8px;background:#fff;color:#355542;padding:8px 10px;font-size:10px;font-weight:700}
+.distribution-calendar-tools button:disabled,.distribution-month-bar button:disabled{opacity:.45}
+.distribution-month-bar{display:flex;align-items:center;justify-content:center;gap:13px;margin:17px 0 12px;padding:11px;background:#17201d;border-radius:9px;color:#fff}
+.distribution-month-bar strong{font:700 15px Manrope;min-width:145px;text-align:center}
+.distribution-month-bar input{margin-left:auto;max-width:145px;min-width:0;border:1px solid #46524c;background:#25332d;color:#fff;border-radius:6px;padding:7px;font:10px 'DM Sans',sans-serif}
+.distribution-month-bar button{background:#263a30;border-color:#42564a;color:#fff;padding:7px}
+.distribution-month-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:13px}
+.distribution-month-totals article{display:grid;gap:5px;padding:12px;border:1px solid #e7ede8;border-radius:9px;background:#f8faf8;min-width:0}
+.distribution-month-totals span{font-size:9px;color:#78877d}
+.distribution-month-totals strong{font:800 16px Manrope;color:#214432;overflow-wrap:anywhere}
+.distribution-calendar-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(250px,.8fr);gap:13px;align-items:start}
+.distribution-calendar-grid{min-width:0;border:1px solid #e6ece7;border-radius:10px;overflow:hidden}
+.distribution-weekdays,.distribution-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.distribution-weekdays{background:#12618b;color:#fff}
+.distribution-weekdays span{text-align:center;padding:10px 2px;font-size:9px;font-weight:800}
+.distribution-days{background:#e9eeeb;gap:1px}
+.distribution-day{border:0;background:#fff;min-width:0;min-height:92px;padding:7px 5px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;color:#344b3d;overflow:hidden}
+.distribution-day.empty{background:#f8faf8}
+.distribution-day.has-activity{background:#f2f8f3}
+.distribution-day.selected{background:#e2f0e6;box-shadow:inset 0 0 0 2px #25835a}
+.distribution-day-number{font:700 12px Manrope;color:#46584c}
+.distribution-day-count{font-size:8px;color:#7e8c82}
+.distribution-day small{display:block;max-width:100%;font-size:8px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day-disbursement{color:#167bb4}.day-collection{color:#21834e}
+.distribution-selected-day{border:1px solid #e6ece7;border-radius:10px;padding:13px;min-width:0;background:#fbfcfb}
+.distribution-selected-title{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding-bottom:11px;border-bottom:1px solid #edf1ed}
+.distribution-selected-title>div{display:grid;gap:5px;min-width:0}
+.distribution-selected-title>div span{font-size:8px;letter-spacing:1px;color:#89958d;font-weight:800}
+.distribution-selected-title strong{font-size:11px;line-height:1.45;color:#294936}
+.distribution-entry-pill{flex-shrink:0;background:#edf5ef;color:#35704d;border-radius:20px;padding:5px 7px;font-size:8px;font-weight:800}
+.distribution-day-kpis{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:11px 0}
+.distribution-day-kpis>div{display:grid;gap:5px;background:#f2f6f2;border-radius:7px;padding:9px;min-width:0}
+.distribution-day-kpis small{font-size:8px;color:#7d8a81}
+.distribution-day-kpis strong{font:800 12px Manrope;color:#244633;overflow-wrap:anywhere}
+.distribution-entry-list{display:grid;max-height:330px;overflow:auto}
+.distribution-entry-list>p{font-size:10px;color:#8a968d;padding:15px 4px;text-align:center}
+.distribution-entry-list article{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #edf1ed;min-width:0}
+.distribution-entry-icon{width:26px;height:26px;flex:0 0 26px;border-radius:8px;display:grid;place-items:center;font-weight:800}
+.distribution-entry-icon.out{background:#eaf4fb;color:#167bb4}.distribution-entry-icon.in{background:#eaf6ed;color:#21834e}.distribution-entry-icon.other{background:#f1eff8;color:#7162a2}
+.distribution-entry-list article>div{display:grid;gap:3px;min-width:0;flex:1}
+.distribution-entry-list article>div strong{font-size:9px;color:#385442;overflow-wrap:anywhere}
+.distribution-entry-list article>div small{font-size:8px;color:#8b978e;overflow-wrap:anywhere}
+.distribution-entry-list article>b{font:700 10px Manrope;color:#304b3a;white-space:nowrap}
+.distribution-calendar-legend{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin-top:11px;color:#87938a;font-size:8px}
+.distribution-calendar-legend span{display:flex;align-items:center;gap:5px}
+.distribution-calendar-legend i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.distribution-calendar-legend .day-disbursement{background:#167bb4}.distribution-calendar-legend .day-collection{background:#21834e}
+@media(max-width:760px){
+ .distribution-calendar-panel{padding:12px}
+ .distribution-calendar-heading{align-items:flex-start}
+ .distribution-calendar-heading h2{font-size:13px}
+ .distribution-calendar-heading p{font-size:9px;line-height:1.5}
+ .distribution-calendar-tools button{padding:7px;font-size:9px}
+ .distribution-month-bar{gap:7px;padding:8px}
+ .distribution-month-bar strong{min-width:0;flex:1;font-size:12px}
+ .distribution-month-bar input{max-width:112px;font-size:9px;padding:6px}
+ .distribution-month-totals{gap:6px}
+ .distribution-month-totals article{padding:9px 7px}
+ .distribution-month-totals span{font-size:8px;line-height:1.4}
+ .distribution-month-totals strong{font-size:12px}
+ .distribution-calendar-layout{grid-template-columns:1fr}
+ .distribution-day{min-height:72px;padding:5px 3px;gap:3px}
+ .distribution-day-number{font-size:10px}
+ .distribution-day-count,.distribution-day small{font-size:7px}
+ .distribution-weekdays span{font-size:8px;padding:8px 1px}
+ .distribution-selected-day{padding:11px}
+ .distribution-entry-list{max-height:260px}
+}
+@media(max-width:390px){
+ .distribution-month-bar{flex-wrap:wrap}
+ .distribution-month-bar input{max-width:none;width:100%;margin:2px 0 0}
+ .distribution-day{min-height:62px}
+ .distribution-day small{font-size:6px}
+ .distribution-month-totals strong{font-size:10px}
+}

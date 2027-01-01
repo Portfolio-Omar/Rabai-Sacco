@@ -498,3 +498,27 @@
 .brand{align-items:center;gap:11px}
 .member-header-logo{width:46px;height:46px}
 @media(max-width:600px){.admin-auth-logo{width:88px;height:88px}.admin-sidebar-logo{width:43px;height:43px}}
+
+/* Executive dashboard inspired by the supplied lending dashboard references */
+.dashboard-shortcuts{display:flex;align-items:center;gap:15px;flex-wrap:wrap;padding:14px 16px;background:#fff;border:1px solid #e7ece8;border-radius:10px;margin-bottom:14px}
+.shortcuts-title{font-size:11px;font-weight:800;color:#53665b;white-space:nowrap}
+.shortcuts-actions{display:flex;gap:8px;flex-wrap:wrap}
+.shortcuts-actions button{border:0;border-radius:7px;padding:9px 12px;background:#176b50;color:#fff;font-size:10px;font-weight:700}
+.shortcuts-actions button:nth-child(2){background:#3978c5}.shortcuts-actions button:nth-child(3){background:#b84d78}.shortcuts-actions button:nth-child(4){background:#6555b6}
+.dashboard-main-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.main-kpi{padding:15px 17px;border-radius:9px;color:#fff;display:flex;flex-direction:column;gap:6px;min-width:0;box-shadow:0 5px 15px #183b2c10}
+.main-kpi span{font-size:10px;font-weight:700;opacity:.95}.main-kpi strong{font:800 24px Manrope;overflow-wrap:anywhere}.main-kpi small{font-size:9px;opacity:.85}
+.main-kpi.blue{background:linear-gradient(120deg,#0d8ec4,#0873a8)}.main-kpi.coral{background:linear-gradient(120deg,#e16b59,#c84e43)}.main-kpi.violet{background:linear-gradient(120deg,#7564b2,#554b91)}
+.collection-rate-panel{display:grid;grid-template-columns:1fr auto;gap:8px 15px;align-items:center;padding:14px 17px;background:#e9edf5;border:1px solid #dce2ec;border-radius:9px;margin-bottom:16px}
+.collection-rate-panel>div:first-child{display:grid;gap:4px}.collection-rate-panel span{font-size:11px;font-weight:800;color:#4d5571}.collection-rate-panel small{font-size:9px;color:#7d879b}.collection-rate-panel>strong{font:800 26px Manrope;color:#192c25}
+.collection-track{height:8px;grid-column:1/-1;background:#d4dbe7;border-radius:20px;overflow:hidden}.collection-track i{display:block;height:100%;background:linear-gradient(90deg,#2b9d6b,#17824f);border-radius:20px}
+.executive-summary-panel{background:#fff;border:1px solid #e6ebe7;border-radius:11px;padding:15px;margin-bottom:16px;box-shadow:0 4px 18px #183b2c08}
+.dashboard-section-title{font-size:12px;font-weight:800;color:#5c5d7d;margin-bottom:12px}.dashboard-section-title small{font-size:9px;color:#98a29b;font-weight:500;margin-left:5px}
+.executive-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:#e7ece9;border:2px solid #e7ece9}
+.executive-summary-grid article{min-height:86px;padding:12px 9px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#fff;gap:6px;min-width:0}
+.executive-summary-grid article strong{font:800 17px Manrope;overflow-wrap:anywhere}.executive-summary-grid article span{font-size:9px;line-height:1.35;opacity:.95}
+.sum-purple{background:#625ba4}.sum-blue{background:#087eae}.sum-dark{background:#171b1a}.sum-green{background:#0ba66c}
+.performance-chart-legend{display:flex;gap:18px;flex-wrap:wrap;padding:4px 0 12px;color:#78877e;font-size:9px}
+.performance-chart-legend span{display:flex;align-items:center;gap:6px}.performance-chart-legend i{width:8px;height:8px;border-radius:2px;display:inline-block}.legend-blue{background:#2785c8}.legend-green{background:#38a66b}.legend-purple{background:#8064bd}
+.performance-chart-wrap{overflow:hidden}
+@media(max-width:760px){.dashboard-shortcuts{align-items:flex-start;flex-direction:column;gap:10px;padding:12px}.shortcuts-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.shortcuts-actions button{min-height:38px;padding:8px 6px;font-size:9px}.dashboard-main-kpis{grid-template-columns:1fr;gap:8px}.main-kpi{padding:13px 15px}.main-kpi strong{font-size:22px}.executive-summary-panel{padding:10px}.executive-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.executive-summary-grid article{min-height:78px;padding:10px 7px}.executive-summary-grid article strong{font-size:15px}.collection-rate-panel{padding:12px}.dashboard-section-title{line-height:1.5}.dashboard-section-title small{display:block;margin:3px 0 0}}

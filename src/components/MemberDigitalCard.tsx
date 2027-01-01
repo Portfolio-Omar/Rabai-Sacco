@@ -15,7 +15,7 @@ export default function MemberDigitalCard({member,profilePhoto}:Props){
  const [ready,setReady]=useState(false)
  const verificationCode=String(member?.id||member?.member_no||'')
  useEffect(()=>{let active=true;setReady(false);setError('');if(!verificationCode){setError('Membership verification code is unavailable. Please contact the SACCO office.');return}
-  QRCode.toDataURL('RABAI-SACCO-MEMBER:'+verificationCode,{width:320,margin:2,errorCorrectionLevel:'H',color:{dark:'#173d2b',light:'#ffffff'}}).then(value=>{if(active){setQr(value);setReady(true)}}).catch(()=>{if(active)setError('Could not create the membership QR code. Please refresh and try again.')})
+  QRCode.toDataURL('RABAI-SACCO-MEMBER:'+String(member?.member_no||'')+'|'+verificationCode,{width:320,margin:2,errorCorrectionLevel:'H',color:{dark:'#173d2b',light:'#ffffff'}}).then(value=>{if(active){setQr(value);setReady(true)}}).catch(()=>{if(active)setError('Could not create the membership QR code. Please refresh and try again.')})
   return()=>{active=false}
  },[verificationCode])
  async function makeCard(){

@@ -15,7 +15,7 @@ export default function FinancialAccountingPage(){
   if(!supabase)return
   setLoading(true);setError('')
   const [ledger,report]=await Promise.all([
-   supabase.from('rabai_ledger_entries').select('id,entry_no,occurred_at,entry_type,direction,amount,payment_method,reference_code,description,member_id,loan_id').eq('is_demo',false).gte('occurred_at',startOf(month)).lt('occurred_at',endOf(month)).order('occurred_at',{ascending:false}),
+   supabase.from('rabai_ledger_entries').select('id,entry_no,occurred_at,entry_type,direction,amount,payment_method,reference_code,description,member_id,loan_id').gte('occurred_at',startOf(month)).lt('occurred_at',endOf(month)).order('occurred_at',{ascending:false}),
    supabase.from('rabai_financial_summary').select('*').single()
   ])
   if(ledger.error)setError(ledger.error.message);else setRows((ledger.data||[]) as LedgerRow[])

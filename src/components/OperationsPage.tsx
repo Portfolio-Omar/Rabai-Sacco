@@ -19,12 +19,12 @@ export default function OperationsPage({page,selectedDate}:{page:Page;selectedDa
  const load=useCallback(async()=>{
   if(!supabase)return;setBusy(true);setError('');const dayStart=new Date(selectedDate+'T00:00:00').toISOString();const nextDate=new Date(selectedDate+'T00:00:00');nextDate.setDate(nextDate.getDate()+1);const dayEnd=nextDate.toISOString()
   const [m,l,e,s,r,ll]=await Promise.all([
-   supabase!.from('rabai_members').select('id,member_no,full_name').eq('status','active').eq('is_demo',false).order('full_name'),
-   supabase!.from('rabai_loans').select('id,loan_no,member_id,principal,interest_rate,term_weeks,status,due_on,disbursed_on,created_at, rabai_members(full_name,member_no)').eq('is_demo',false).order('created_at',{ascending:false}),
-   supabase!.from('rabai_recent_transactions').select('*').eq('is_demo',false).gte('occurred_at',dayStart).lt('occurred_at',dayEnd).order('occurred_at',{ascending:false}),
+   supabase!.from('rabai_members').select('id,member_no,full_name').eq('status','active').order('full_name'),
+   supabase!.from('rabai_loans').select('id,loan_no,member_id,principal,interest_rate,term_weeks,status,due_on,disbursed_on,created_at, rabai_members(full_name,member_no)').order('created_at',{ascending:false}),
+   supabase!.from('rabai_recent_transactions').select('*').gte('occurred_at',dayStart).lt('occurred_at',dayEnd).order('occurred_at',{ascending:false}),
    supabase!.from('rabai_settings').select('setting_key,setting_value'),
    supabase!.from('rabai_financial_summary').select('*').single(),
-   supabase!.from('rabai_ledger_entries').select('loan_id,entry_type,direction,amount,is_demo').not('loan_id','is',null).eq('is_demo',false)
+   supabase!.from('rabai_ledger_entries').select('loan_id,entry_type,direction,amount,is_demo').not('loan_id','is',null)
   ])
   if(m.error)setError(m.error.message);else setMembers((m.data||[]) as Member[])
   if(l.error)setError(v=>v||l.error.message);else setLoans((l.data||[]).map((x:any)=>({...x,full_name:x.rabai_members?.full_name||'Member',member_no:x.rabai_members?.member_no||''})) as Loan[])
@@ -58,7 +58,7 @@ export default function OperationsPage({page,selectedDate}:{page:Page;selectedDa
    setSaving(false);return
   }
   if(type==='withdrawal'){
-   const {data:ledger,error:balErr}=await supabase!.from('rabai_ledger_entries').select('amount,direction,entry_type').eq('member_id',memberId).eq('is_demo',false)
+   const {data:ledger,error:balErr}=await supabase!.from('rabai_ledger_entries').select('amount,direction,entry_type').eq('member_id',memberId)
    if(balErr){setError(balErr.message);setSaving(false);return}
    const balance=(ledger||[]).reduce((sum:any,r:any)=>sum+(r.entry_type==='contribution'&&r.direction==='credit'?Number(r.amount):r.entry_type==='withdrawal'&&r.direction==='debit'?-Number(r.amount):0),0)
    if(amt>balance){setError('Insufficient member ledger balance. Available: '+kes(balance));setSaving(false);return}

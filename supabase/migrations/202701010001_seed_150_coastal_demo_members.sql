@@ -28,7 +28,7 @@ insert into public.rabai_members
 select
   'RBS-DEMO-' || lpad(g.i::text, 3, '0'),
   given_names.names[((g.i - 1) % array_length(given_names.names,1)) + 1] || ' ' ||
-  family_names.names[((g.i * 7 - 1) % array_length(family_names.names,1)) + 1],
+  family_names.names[(((g.i - 1) * 13 + floor((g.i - 1) / 40)::int * 7) % array_length(family_names.names,1)) + 1],
   '0700000000',
   null,
   villages.names[((g.i * 3 - 1) % array_length(villages.names,1)) + 1],

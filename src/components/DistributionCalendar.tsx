@@ -21,7 +21,7 @@ export default function DistributionCalendar({selectedDate,onDateChange}:{select
   if(!supabase)return
   setLoading(true);setError('')
   const range=bounds(month)
-  const {data,error}=await supabase.from('rabai_ledger_entries').select('id,occurred_at,entry_type,direction,amount,entry_no,reference_code,description').eq('is_demo',false).gte('occurred_at',range.start).lt('occurred_at',range.end).order('occurred_at',{ascending:true})
+  const {data,error}=await supabase.from('rabai_ledger_entries').select('id,occurred_at,entry_type,direction,amount,entry_no,reference_code,description').gte('occurred_at',range.start).lt('occurred_at',range.end).order('occurred_at',{ascending:true})
   if(error)setError(error.message);else setEntries((data||[]) as Entry[])
   setLoading(false)
  },[month])

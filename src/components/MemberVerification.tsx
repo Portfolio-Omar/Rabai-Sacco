@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useMemo,useState} from 'react'
-import {supabase} from '../lib/supabase'
+import {memberSupabase as supabase} from '../lib/supabase'
 import {Camera,CheckCircle2,FileImage,RefreshCw,ShieldCheck} from 'lucide-react'
 
 type DocType='profile_photo'|'national_id_front'|'national_id_back'

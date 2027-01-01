@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useMemo,useState} from 'react'
-import {supabase} from '../lib/supabase'
+import {memberSupabase as supabase} from '../lib/supabase'
 import {Activity,ArrowDownLeft,ArrowUpRight,Bell,CalendarDays,CheckCircle2,ChevronRight,Clock,CreditCard,HandCoins,Home,LogOut,Menu,RefreshCw,ShieldCheck,Wallet,X,UserRound,FileImage,Eye,EyeOff} from 'lucide-react'
 import MemberVerification from './MemberVerification'
 

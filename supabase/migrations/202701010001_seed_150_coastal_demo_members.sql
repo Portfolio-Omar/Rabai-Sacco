@@ -1,0 +1,48 @@
+-- 150 clearly labelled fictional Kenyan Coast test members.
+-- Safe to run more than once; never creates live members or financial activity.
+begin;
+
+with given_names as (
+  select array[
+    'Amina','Fatuma','Halima','Zainab','Mariam','Saida','Khadija','Mwanaisha','Rukia','Rahma',
+    'Hawa','Sakina','Nuru','Subira','Jamila','Asiya','Mwanajuma','Rehema','Nasra','Zuwena',
+    'Ali','Hassan','Mohamed','Salim','Juma','Hamisi','Bakari','Rashid','Omar','Abdalla',
+    'Kassim','Musa','Yusuf','Said','Hussein','Mbarak','Swaleh','Athman','Ramadhan','Bakar'
+  ]::text[] as names
+), family_names as (
+  select array[
+    'Chai','Mwarandu','Kazungu','Mwakio','Mwakideu','Mwangome','Baya','Masha','Kenga','Munyoki',
+    'Kombe','Mwamunga','Jefwa','Mwakisu','Mwakisunga','Mwatela','Mwakalinga','Mwashumbe','Mwakirunge','Mwaruwa',
+    'Bakari','Mwinyi','Omar','Hemed','Juma','Suleiman','Khamis','Bwana','Mzee','Mbarak',
+    'Mwatela','Mwakio','Mwakazi','Mwakima','Mwakirunge','Mwakiseme','Mwakimako','Mwangala','Mwakisale','Mwakafunga'
+  ]::text[] as names
+), villages as (
+  select array[
+    'Rabai','Kambe','Kisurutini','Mwele','Mikahani','Bengo','Mwakirunge','Kaloleni','Mazeras','Mariakani',
+    'Kisauni','Bamburi','Mtwapa','Shanzu','Mnarani','Kilifi','Tezo','Matsangoni','Watamu','Ganze',
+    'Vitengeni','Mtwapa','Majaoni','Mikindani','Likoni','Tudor','Majengo','Ganjoni','Mkomani','Takaungu'
+  ]::text[] as names
+)
+insert into public.rabai_members
+  (member_no, full_name, phone, national_id, village, joined_on, status, notes, is_demo)
+select
+  'RBS-DEMO-' || lpad(g.i::text, 3, '0'),
+  given_names.names[((g.i - 1) % array_length(given_names.names,1)) + 1] || ' ' ||
+  family_names.names[((g.i * 7 - 1) % array_length(family_names.names,1)) + 1],
+  '0700000000',
+  null,
+  villages.names[((g.i * 3 - 1) % array_length(villages.names,1)) + 1],
+  current_date - ((g.i * 3) % 240),
+  'active',
+  'DEMO TEST MEMBER — fictional Kenyan Coast sample record. Not a real person.',
+  true
+from generate_series(1,150) as g(i)
+cross join given_names
+cross join family_names
+cross join villages
+where not exists (
+  select 1 from public.rabai_members m
+  where m.member_no = 'RBS-DEMO-' || lpad(g.i::text, 3, '0')
+);
+
+commit;
